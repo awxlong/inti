@@ -156,3 +156,40 @@ def prueba_precision_redondea_hacia_arriba():
 
     assert precision_de_geometria(Point(0, 0).buffer(120)) == 150
     assert precision_de_geometria(Point(0, 0)) == 50
+
+
+def prueba_via_sin_palabra_de_tipo():
+    vias = [_via("Pedro Ficticio Gilbert", [(620000, 9760000), (620000, 9762000)])]
+    r = Geocodificador(vias).geocodificar("Av. Pedro Ficticio Gilbert")
+    assert r.estado is EstadoGeocodificacion.EXACTO
+    assert r.metodo_geocodificacion == "diccionario_via"
+
+
+def prueba_tramo_entre_dos_calles():
+    vias = [
+        _via("Calle Ficticia Principal", [(620000, 9760000), (620000, 9762000)]),
+        _via("Calle Ficticia Norte", [(619000, 9761200), (621000, 9761200)]),
+        _via("Calle Ficticia Sur", [(619000, 9760800), (621000, 9760800)]),
+    ]
+    r = Geocodificador(vias).geocodificar(
+        "Calle Ficticia Principal, entre Calle Ficticia Norte y Calle Ficticia Sur"
+    )
+    assert r.tipo_ubicacion is TipoUbicacion.TRAMO_VIA
+    assert (round(r.geometria.x), round(r.geometria.y)) == (620000, 9761000)
+    assert r.precision_m == 250  # 200 m de medio tramo + 50 m
+
+
+def prueba_segmento_con_coma_queda_como_difuso(geo):
+    r = geo.geocodificar("Junto al parque, Sector Ficticio Alfa")
+    assert r.estado is EstadoGeocodificacion.DIFUSO
+    assert r.metodo_geocodificacion.endswith("+segmento")
+    assert r.toponimo_original == "Junto al parque, Sector Ficticio Alfa"
+
+
+def prueba_duplicado_entre_fuentes_no_es_ambiguo():
+    vias = [
+        _via("Avenida Ficticia", [(620000, 9760000), (620000, 9762000)]),
+        _via("Avenida Ficticia", [(620010, 9760000), (620010, 9762000)]),  # misma vía en OSM
+    ]
+    r = Geocodificador(vias).geocodificar("Avenida Ficticia")
+    assert r.estado is EstadoGeocodificacion.EXACTO

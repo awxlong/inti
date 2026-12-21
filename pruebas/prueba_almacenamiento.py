@@ -69,3 +69,33 @@ def prueba_exportacion_geoparquet_en_epsg_32717(almacen, crear_evento, tmp_path)
     gdf = gpd.read_parquet(almacen.exportar_geoparquet(tmp_path / "inv.parquet"))
     assert gdf.crs.to_epsg() == 32717
     assert len(gdf) == 1
+
+
+def prueba_marcar_revisados(almacen, crear_evento):
+    a, b = crear_evento(revisado_por_persona=False), crear_evento(revisado_por_persona=False)
+    almacen.guardar([a, b])
+    assert almacen.marcar_revisados([a.id_registro]) == 1
+    assert almacen.marcar_revisados([a.id_registro]) == 0  # ya estaba
+    estados = {r.id_registro: r.revisado_por_persona for r in almacen.leer()}
+    assert estados == {a.id_registro: True, b.id_registro: False}
+
+
+def prueba_migracion_de_base_antigua(tmp_path, crear_evento):
+    import duckdb
+
+    ruta = tmp_path / "antigua.duckdb"
+    con = duckdb.connect(str(ruta))
+    con.execute(
+        "CREATE TABLE evento_anegacion (id_registro VARCHAR PRIMARY KEY, "
+        "fecha_hora_corte TIMESTAMPTZ NOT NULL, toponimo_original VARCHAR NOT NULL, "
+        "tipo_ubicacion VARCHAR, geometria_wkb BLOB, precision_m INTEGER, "
+        "metodo_geocodificacion VARCHAR, institucion_informante VARCHAR NOT NULL, "
+        "url_fuente VARCHAR NOT NULL, fecha_consulta DATE NOT NULL, "
+        "tipo_fuente VARCHAR NOT NULL, profundidad_cm INTEGER, causa_mencionada VARCHAR, "
+        "revisado_por_persona BOOLEAN NOT NULL, notas VARCHAR, id_boletin VARCHAR, "
+        "licencia VARCHAR, calidad VARCHAR, fecha_ingesta TIMESTAMPTZ NOT NULL)"
+    )
+    con.close()
+    with Almacen(ruta) as a:
+        a.guardar([crear_evento()])
+        assert a.leer()[0].resolucion_temporal == "hora"

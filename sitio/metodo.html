@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datos y método — Guayaquil Resiliente</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="aviso" role="note">
+    <strong>Herramienta experimental de apoyo comunitario.</strong>
+    No es una alerta oficial ni garantiza que una calle esté transitable.
+    En emergencias llame al <a href="tel:911">911</a>.
+  </div>
+  <header class="cabecera">
+    <h1>Guayaquil Resiliente</h1>
+    <nav aria-label="Secciones"><a href="index.html">← Volver al mapa</a></nav>
+  </header>
+  <main>
+    <section>
+      <h2>Qué es</h2>
+      <p>Un inventario abierto y fechado de anegaciones <em>reportadas</em> en Guayaquil, unido a la
+        marea y la lluvia de cada día, para estudiar con qué condiciones se anega cada punto. No
+        sustituye al INAMHI, al INOCAR, al Municipio, a SEGURA EP, a la Secretaría Nacional de
+        Gestión de Riesgos ni a los servicios de emergencia (911).</p>
+    </section>
+
+    <section>
+      <h2>Cinco tipos de información que no deben confundirse</h2>
+      <ul>
+        <li><span class="etiqueta obs">observación</span> lluvia medida en estaciones (boletines del INAMHI).</li>
+        <li><span class="etiqueta pred">pronóstico oficial</span> solo se enlaza al INAMHI; este sitio no pronostica.</li>
+        <li><span class="etiqueta pred">predicción de marea</span> tabla astronómica del INOCAR, no el nivel medido.</li>
+        <li><span class="etiqueta hist">registro histórico</span> un lugar que una institución informó como anegado.</li>
+        <li><span class="etiqueta sinrev">estimación experimental</span> todavía no se publica ninguna (umbrales pendientes).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Fuentes y licencias</h2>
+      <table class="tabla">
+        <tr><th>Fuente</th><th>Uso</th><th>Licencia / condiciones</th></tr>
+        <tr><td>SEGURA EP / SNGR — capa pública «Eventos de Inundaciones» (2011–2026)</td>
+            <td>Registros fechados (solo día). Texto depurado de manzana/solar y puntos generalizados a celdas de 200 m.</td>
+            <td>Sin licencia declarada. Uso local; no se redistribuyen los datos crudos.</td></tr>
+        <tr><td>SEGURA EP / ATM — señalética, sitios vulnerables por marea alta, vías inundables</td>
+            <td>Se leen en vivo desde el servicio ArcGIS de SEGURA EP; no se copian.</td>
+            <td>Sin licencia declarada; atribución según cada capa.</td></tr>
+        <tr><td>Notas de prensa (El Comercio, Primicias, El Universo) que citan a SEGURA EP y ECU 911</td>
+            <td>Solo hechos: lugar, institución, hora de corte, enlace.</td>
+            <td>No se copian textos ni imágenes.</td></tr>
+        <tr><td>INOCAR — tabla de mareas, Guayaquil-Río</td>
+            <td>Pleamares y bajamares predichas.</td>
+            <td>Datum vertical no indicado por la fuente; hora local supuesta.</td></tr>
+        <tr><td>INAMHI — boletines diario y mensual Guayaquil-Durán; precipitación mensual (datosabiertos.gob.ec)</td>
+            <td>Lluvia observada por estación.</td>
+            <td>Información liberada; sin licencia formal publicada.</td></tr>
+        <tr><td>Municipio de Guayaquil — geoportal (sectores, cooperativas, parroquias, vías)</td>
+            <td>Diccionario de topónimos para ubicar lugares.</td>
+            <td>Sin licencia declarada; no se redistribuye.</td></tr>
+        <tr><td>OpenStreetMap</td><td>Calles para ubicar intersecciones; mapa base.</td>
+            <td>© colaboradores de OpenStreetMap, ODbL.</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Cómo se ubica cada reporte</h2>
+      <p>Los lugares se buscan en un diccionario construido con capas municipales y OpenStreetMap.
+        Las intersecciones tienen una precisión de ±50 m; un sector puede tener ±2 000 m. Solo se
+        asignan automáticamente las coincidencias exactas; las aproximadas o ambiguas quedan como
+        «ubicación desconocida» hasta que una persona las confirme. Nunca se inventa una ubicación.</p>
+    </section>
+
+    <section>
+      <h2>Sesgos y limitaciones</h2>
+      <ul>
+        <li><strong>«No reportado» no significa «no anegado».</strong> El inventario solo registra lo que alguien informó.</li>
+        <li>La prensa y las cámaras privilegian avenidas con tránsito; los registros domiciliarios de SEGURA EP se concentran en zonas periféricas y rurales.</li>
+        <li>La hora es la del reporte (hora de corte), no la del inicio de la anegación. Los registros de la capa de SEGURA EP solo tienen fecha.</li>
+        <li>No hay todavía lluvia por evento: la API horaria del INAMHI no admite consultas fuera de su visor; las series se pidieron formalmente.</li>
+        <li>Aún no se calculan frecuencias ni umbrales por punto: se necesitan más eventos (≥ 5 por punto) y una validación temporal documentada.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Cómo contribuir</h2>
+      <p>El código es abierto (licencia MIT). Se agradecen correcciones de ubicaciones, alias de
+        nombres populares de lugares y revisión del método por personal técnico de SEGURA EP,
+        INAMHI, INOCAR y las universidades.</p>
+    </section>
+  </main>
+  <footer class="pie">
+    <p><strong>Herramienta experimental, no certificada y no oficial. En emergencias: 911.</strong></p>
+  </footer>
+</body>
+</html>

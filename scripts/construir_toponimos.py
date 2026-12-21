@@ -9,17 +9,35 @@ Los alias curados a mano viven en datos/referencia/alias_toponimos.yaml y no se 
 
 from __future__ import annotations
 
+import json
 import sys
 from datetime import datetime
 
 import yaml
 
-from guayaquil_resiliente.configuracion import RUTA_TOPONIMOS, ZONA_HORARIA
+from guayaquil_resiliente.configuracion import RUTA_TOPONIMOS, RUTA_TOPONIMOS_OSM, ZONA_HORARIA
 from guayaquil_resiliente.esquemas import TipoUbicacion
+from guayaquil_resiliente.ingesta import osm
 from guayaquil_resiliente.ingesta.municipio import toponimos_desde_originales
+from guayaquil_resiliente.inventario.geocodificacion import guardar_toponimos_parquet
+
+
+def construir_osm() -> None:
+    ruta = osm.ultima_descarga()
+    if ruta is None:
+        print("AVISO: no hay descarga de OSM (ejecute scripts/descargar_osm.py).", file=sys.stderr)
+        return
+    datos = json.loads(ruta.read_text("utf-8"))
+    toponimos = osm.toponimos_desde_overpass(datos, f"osm_{ruta.parent.name}")
+    guardar_toponimos_parquet(toponimos, RUTA_TOPONIMOS_OSM)
+    print(
+        f"{len(toponimos)} topónimos de OSM escritos en {RUTA_TOPONIMOS_OSM} "
+        f"({osm.ATRIBUCION_OSM})."
+    )
 
 
 def main() -> int:
+    construir_osm()
     toponimos, faltantes = toponimos_desde_originales()
     for capa in faltantes:
         print(

@@ -1,0 +1,138 @@
+# Fuentes públicas de eventos de anegación transcritas a mano (CLAUDE.md §4, Fase 0).
+#
+# Solo HECHOS: lugar tal como lo escribe la fuente, institución que informa, hora de corte, URL y
+# fecha de consulta. No se copian textos, fotos ni videos de los medios.
+#
+# resolucion_temporal:
+#   hora             → la fuente da la hora de corte del reporte institucional
+#   hora_aproximada  → la fuente no la da; se usa la hora de publicación de la nota (cota superior)
+#   dia              → solo se conoce la fecha
+#
+# importar: false → la fuente no cita a una institución (CLAUDE.md §4 solo admite notas de prensa
+# que citen a SEGURA EP, ATM, ECU 911…). Se conserva el hecho para decisión humana.
+#
+# Todo lo importado entra con revisado_por_persona = false hasta que una persona lo revise.
+version: 1
+transcrito_por: "Claude Code (asistente); pendiente de revisión humana"
+
+fuentes:
+  - id: elcomercio_2026-12-16
+    url: "https://www.elcomercio.com/actualidad/guayaquil/lluvias-y-tormentas-electricas-causan-acumulacion-agua-guayaquil/"
+    medio: "El Comercio"
+    tipo_fuente: prensa
+    fecha_publicacion: "2026-12-16T07:31:40-05:00"
+    fecha_consulta: "2026-12-20"
+    reportes:
+      - institucion: "ECU 911"
+        medio_observacion: "cámaras de videovigilancia"
+        fecha_hora_corte: "2026-12-16T07:31:40-05:00"
+        resolucion_temporal: hora_aproximada
+        causa_mencionada: lluvia
+        lugares:
+          - "Av. Pedro Menéndez Gilbert y Dr. Roberto Gilbert Elizalde"
+          - "Av. Democracia y Sufragio Libre"
+          - "Av. Leopoldo Carrera"
+          - "Av. del Bombero"
+          - "García Moreno y Ayacucho"
+          - "Manabí y Av. del Ejército"
+          - "Av. José Joaquín de Olmedo"
+      - institucion: "SEGURA EP"
+        fecha_hora_corte: "2026-12-16T06:00:00-05:00"
+        resolucion_temporal: hora
+        causa_mencionada: lluvia
+        lugares:
+          - "Av. Leopoldo Carrera"
+          - "Av. 9 de Octubre y Lizardo García"
+          - "Av. Francisco Martínez, Ceibos, diagonal al Colegio Alemán"
+          - "Av. Víctor Emilio Estrada y Av. Dr. Otto Arosemena Gómez"
+          - "Calle Francisco Urbina"
+          - "Dr. Enrique Ortega Moreira y segundo Pasaje 32, Urdesa"
+          - "Pío Montúfar y Franco Dávila"
+      - institucion: "SEGURA EP"
+        fecha_hora_corte: "2026-12-16T07:00:00-05:00"
+        resolucion_temporal: hora
+        causa_mencionada: lluvia
+        nota_fuente: "La fuente dice 12 puntos nuevos pero solo nombra 7."
+        lugares:
+          - "Av. Pedro Menéndez Gilbert"
+          - "Av. Olmedo y callejón Huayna Cápac"
+          - "Lorenzo de Garaycoa y Av. 9 de Octubre"
+          - "Carlos Cueva, entre Rotarismo y Cedros"
+          - "José de Antepara y Luis Urdaneta"
+          - "Av. de las Américas y Elías Jácome Guerrero"
+          - "José Mascote y Pedro Pablo Gómez"
+    marea_citada:
+      institucion: "INOCAR"
+      pleamar: {hora: "2026-12-16T11:30:00-05:00", altura_m: 3.83}
+      bajamar: {hora: "2026-12-16T18:13:00-05:00", altura_m: 0.90}
+
+  - id: primicias_2026-12-16
+    url: "https://www.primicias.ec/guayaquil/lluvias-tormentas-inundaciones-avenida-bombero-clima-fenomeno-elnino-139572/"
+    medio: "Primicias"
+    tipo_fuente: prensa
+    fecha_publicacion: "2026-12-16T06:38:53-05:00"
+    fecha_actualizacion: "2026-12-16T13:59:05-05:00"
+    fecha_consulta: "2026-12-20"
+    reportes:
+      - institucion: "SEGURA EP"
+        fecha_hora_corte: "2026-12-16T13:40:00-05:00"
+        resolucion_temporal: hora
+        causa_mencionada: lluvia
+        nota_fuente: "Alrededor de 69 sectores con acumulación de agua; la nota solo nombra 9."
+        lugares:
+          - "Av. 9 de Octubre y Lizardo García"
+          - "Ceibos, Av. Francisco Martínez, diagonal al Colegio Alemán"
+          - "Av. Víctor Emilio Estrada y Av. Dr. Otto Arosemena Gómez"
+          - "Urdesa, Dr. Enrique Ortega Moreira y segundo Pasaje 32"
+          - "Av. Pedro Menéndez Gilbert"
+          - "Av. Olmedo y callejón Huayna Cápac"
+          - "Lorenzo de Garaycoa y Av. 9 de Octubre"
+          - "Carlos Cueva, entre Rotarismo y Cedros"
+          - "Pío Montúfar y Franco Dávila"
+      - institucion: "SEGURA EP"
+        fecha_hora_corte: "2026-12-16T13:59:05-05:00"
+        resolucion_temporal: hora_aproximada
+        causa_mencionada: lluvia
+        tipo_evento: "inundación"
+        lugares:
+          - "Posorja, barrio La Fortuna, calle Guayaquil"
+    marea_citada:
+      institucion: "INOCAR (citado por SEGURA EP)"
+      pleamar: {hora: "2026-12-16T11:30:00-05:00", altura_m: null}
+
+  - id: eluniverso_2026-12-09
+    url: "https://www.eluniverso.com/comunidad/guayaquil/sectores-de-guayaquil-acumulan-agua-tras-fuerte-lluvia-nota/"
+    medio: "El Universo"
+    tipo_fuente: prensa
+    fecha_publicacion: "2026-12-09T10:17:28-05:00"
+    fecha_consulta: "2026-12-20"
+    reportes:
+      - institucion: "SEGURA EP"
+        fecha_hora_corte: "2026-12-09T09:30:00-05:00"
+        resolucion_temporal: hora
+        nota_fuente: "SEGURA EP reportó 11 sectores con acumulación de agua; la nota no los nombra."
+        lugares: []
+      - institucion: "El Universo (observación periodística y de moradores, sin institución citada)"
+        fecha_hora_corte: "2026-12-09T10:17:28-05:00"
+        resolucion_temporal: hora_aproximada
+        causa_mencionada: lluvia
+        importar: false
+        lugares:
+          - "Cinco Esquinas, Pascuales"
+          - "Bastión Popular"
+          - "Vía a Daule"
+          - "Av. Las Aguas, Urdesa"
+          - "Entrada de la 8"
+          - "Av. Leopoldo Carrera, Los Ceibos"
+
+# Puntos señalizados (no son eventos fechados): contexto para puntos críticos (§6.2).
+puntos_senalizados:
+  - id: atm_puntos_vulnerables_2026-02
+    url: "https://atm.gob.ec/puntos-vulnerables-guayaquil/"
+    institucion: "ATM y SEGURA EP"
+    fecha_publicacion: "2026-02-24"
+    fecha_consulta: "2026-12-20"
+    hechos:
+      - "74 puntos señalizados: 44 por anegación y 30 por caída de material."
+      - "Coordenadas publicadas en el visor de SEGURA EP (capa senaletica_amenaza_inundacion)."
+      - "Sectores urbanos priorizados por inundación: Ciudad de Dios, Monte Sinaí, Socio Vivienda 2, margen del Estero Salado, Urdesa Central, Miraflores, Samanes y Sauces."

@@ -10,3 +10,14 @@
 - La exportación pública omite `notas`, `calidad` y `fecha_ingesta`.
 - El modelo de lenguaje opcional para extraer topónimos debe ejecutarse **localmente**; ningún
   boletín se envía a servicios de terceros.
+
+## Capa pública de eventos de SEGURA EP
+
+150 de 491 direcciones identifican una vivienda (manzana, solar, villa, casa). Al importar:
+
+1. se eliminan esas referencias del texto (`depurar_direccion`), conservando sector y parroquia;
+2. el punto se mueve al centro de una celda de 200 m (`generalizar`) y se registra
+   `precision_m = 200`;
+3. no se importan los campos de usuario de edición de la capa.
+
+Los datos crudos quedan en `datos/originales/` (ignorado por Git) y no se publican.

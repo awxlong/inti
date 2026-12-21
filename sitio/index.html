@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guayaquil Resiliente — anegaciones reportadas, lluvia y marea</title>
+  <meta name="description" content="Inventario abierto y fechado de anegaciones reportadas en Guayaquil, con mareas y lluvia. Herramienta experimental, no oficial.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="aviso" role="note">
+    <strong>Herramienta experimental de apoyo comunitario.</strong>
+    No es una alerta oficial ni garantiza que una calle esté transitable.
+    En emergencias llame al <a href="tel:911">911</a>.
+  </div>
+  <div id="aviso-borrador" class="aviso-borrador" role="alert" hidden>
+    BORRADOR LOCAL: incluye registros <strong>sin revisión humana</strong>. No publicar.
+  </div>
+
+  <header class="cabecera">
+    <h1>Guayaquil Resiliente</h1>
+    <nav aria-label="Secciones">
+      <a href="#mapa">Mapa</a>
+      <a href="#eventos">Eventos</a>
+      <a href="#mareas">Mareas</a>
+      <a href="#contexto">Lluvia y contexto</a>
+      <a href="#cobertura">Cobertura</a>
+      <a href="metodo.html">Datos y método</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="mapa" aria-labelledby="t-mapa">
+      <h2 id="t-mapa">Anegaciones reportadas</h2>
+      <p class="explica">Cada círculo agrupa reportes a menos de 250 m. Su <strong>tamaño</strong>
+        indica en cuántos días distintos se reportó anegación; el <strong>anillo punteado</strong>
+        es la precisión de la ubicación. Círculo <strong>relleno</strong> = revisado por una
+        persona; <strong>hueco</strong> = sin revisar. Un lugar sin círculo <em>no</em> significa
+        que no se anegue: puede que nadie lo haya reportado.</p>
+      <div class="mapa-y-ficha">
+        <div id="mapa-leaflet" role="region" aria-label="Mapa de puntos con anegación reportada"></div>
+        <aside id="ficha" aria-live="polite">
+          <p class="vacio">Seleccione un punto del mapa para ver su ficha.</p>
+        </aside>
+      </div>
+      <fieldset class="capas">
+        <legend>Capas oficiales de SEGURA EP (se leen en vivo de su servicio)</legend>
+        <div id="controles-capas"></div>
+      </fieldset>
+      <p id="resumen" class="resumen"></p>
+    </section>
+
+    <section id="eventos" aria-labelledby="t-eventos">
+      <h2 id="t-eventos">Vista por día</h2>
+      <label for="selector-dia">Día con reportes:</label>
+      <select id="selector-dia"></select>
+      <div class="rejilla-dia">
+        <div>
+          <h3>Reportes del día</h3>
+          <ul id="lista-dia" class="lista"></ul>
+        </div>
+        <div>
+          <h3>Marea del día <span class="etiqueta pred">predicción</span></h3>
+          <div id="marea-dia"></div>
+          <h3>Lluvia del día <span class="etiqueta obs">observación</span></h3>
+          <div id="lluvia-dia"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mareas" aria-labelledby="t-mareas">
+      <h2 id="t-mareas">Próximas pleamares altas <span class="etiqueta pred">predicción de marea</span></h2>
+      <p class="explica" id="mareas-explica"></p>
+      <div id="calendario-mareas"></div>
+      <p>Pronóstico oficial de lluvia: <a href="https://servicios.inamhi.gob.ec/pronostico-extendido-guayaquil-duran" rel="noopener">INAMHI — pronóstico extendido Guayaquil-Durán</a>.
+        Este sitio no combina todavía mareas y lluvia en umbrales: eso requiere más eventos y una
+        validación documentada.</p>
+    </section>
+
+    <section id="contexto" aria-labelledby="t-contexto">
+      <h2 id="t-contexto">Lluvia observada y contexto climático <span class="etiqueta obs">observación</span></h2>
+      <div id="lluvia-mensual"></div>
+      <div id="lluvia-historica"></div>
+      <p class="explica">Contexto ENOS: consulte los boletines del Comité ERFEN e INOCAR. Este sitio
+        no atribuye ningún episodio concreto a El Niño.</p>
+    </section>
+
+    <section id="cobertura" aria-labelledby="t-cobertura">
+      <h2 id="t-cobertura">Cobertura de los datos</h2>
+      <div id="cobertura-datos"></div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Datos: SEGURA EP / SNGR, ATM, ECU 911 (vía prensa), INAMHI, INOCAR, Municipio de Guayaquil
+      y © colaboradores de OpenStreetMap. Ver <a href="metodo.html">Datos y método</a> para
+      licencias y limitaciones. <span id="generado"></span></p>
+    <p><strong>Herramienta experimental, no certificada y no oficial. En emergencias: 911.</strong></p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="datos/datos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

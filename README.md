@@ -30,9 +30,34 @@ uv run python scripts/descargar_capas_municipales.py --capas 4 5 9 20 21
 # Diccionario de topónimos (≈1 400 entradas) a partir de las capas descargadas
 uv run python scripts/construir_toponimos.py
 
-# Herramienta interna de captura de boletines (se abre en el navegador)
+# OpenStreetMap (calles, una consulta Overpass); luego rehacer el diccionario
+uv run python scripts/descargar_osm.py
+uv run python scripts/construir_toponimos.py
+
+# Capas públicas de SEGURA EP (eventos 2011–2026, vías inundables, señalética, marea alta)
+uv run python scripts/descargar_capas_segura_ep.py
+
+# Mareas predichas INOCAR, Guayaquil-Río (≈2 s entre consultas; ~25 min la primera vez)
+uv run python scripts/descargar_mareas_inocar.py --desde 2023-01-01
+
+# Boletines INAMHI (diario y mensual) y serie mensual histórica de datosabiertos
+uv run python scripts/actualizar_inamhi.py --csv-mensual ruta/al/precipitacion_total_mensual.csv
+
+# Importar eventos (capa SEGURA EP + datos/referencia/fuentes_eventos.yaml) al inventario
+uv run python scripts/importar_fuentes_publicas.py
+
+# Herramienta interna de captura y revisión (se abre en el navegador)
 uv run python scripts/iniciar_captura.py
+
+# Sitio estático: solo registros revisados…
+uv run python scripts/exportar_sitio.py
+# …o borrador LOCAL con todo (marcado «no publicar»)
+uv run python scripts/exportar_sitio.py --borrador
+open sitio/index.html
 ```
+
+El boletín diario del INAMHI solo publica el último día: conviene ejecutar
+`actualizar_inamhi.py` a diario (p. ej., con `cron` o `launchd`) para no perder días.
 
 Sin `datos/referencia/toponimos.yaml`, la herramienta de captura arranca en modo
 **DEMOSTRACIÓN CON DATOS FICTICIOS**, con lugares inventados y una base de datos aparte.
@@ -54,11 +79,15 @@ with Almacen() as a:
 | Esquema `evento_anegacion` con validaciones | ✅ |
 | Almacenamiento DuckDB + exportación CSV/GeoParquet | ✅ |
 | Conector ArcGIS REST (paginación, hash, procedencia) | ✅ |
-| Diccionario de topónimos desde capas municipales | ✅ (falta OSM y calles locales) |
-| Geocodificador exacto/difuso/intersecciones | ✅ |
-| Herramienta de captura Streamlit | ✅ |
-| Mareas INOCAR, lluvia INAMHI/IMERG | ⏳ Fase 2 |
-| Sitio estático v0.1 | ⏳ Fase 4 / hito §14 |
+| Diccionario de topónimos: capas municipales + OSM + alias curados | ✅ |
+| Geocodificador exacto/difuso/intersecciones/«entre» | ✅ |
+| Herramienta de captura y revisión Streamlit | ✅ |
+| Capas públicas SEGURA EP (491 eventos 2011–2026) | ✅ uso local, sin redistribuir |
+| Mareas INOCAR 2023–2026 (predicción, con fase lunar) | ✅ |
+| Lluvia: boletines INAMHI + serie mensual histórica | ✅ parcial |
+| Lluvia horaria por evento (INAMHI / IMERG) | ⏳ solicitud formal / cuenta Earthdata |
+| Puntos críticos (agrupación a 250 m) | ✅ |
+| Sitio estático v0.1 (modo borrador) | ✅ falta revisión humana del inventario |
 
 Documentación: [`metodologia.md`](documentacion/metodologia.md),
 [`sesgos_y_limitaciones.md`](documentacion/sesgos_y_limitaciones.md),

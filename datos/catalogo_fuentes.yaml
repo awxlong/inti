@@ -54,10 +54,20 @@ fuentes:
     cobertura: "Cantón Guayaquil"
     licencia: "Verificar con SEGURA EP"
     limitaciones:
-      - "Confirmar si hay capas descargables o un servicio GIS autorizado."
-      - "No automatizar extracción no autorizada del visor."
+      - "No se automatiza el visor: se leen en solo lectura las capas públicas que lo alimentan."
+      - "Ninguna capa declara licencia: uso local y análisis; no redistribuir datos crudos."
+    capas_publicas:
+      eventos_inundaciones: "https://services1.arcgis.com/ESOnuLz5X3I3J4At/arcgis/rest/services/Eventos_de_Inundaciones/FeatureServer/4"
+      vias_inundables: "https://services1.arcgis.com/ESOnuLz5X3I3J4At/arcgis/rest/services/V%C3%ADas_Inundables/FeatureServer/5"
+      sitios_vulnerables_marea_alta: "https://services1.arcgis.com/ESOnuLz5X3I3J4At/arcgis/rest/services/Sitios_vulnerables_por_marea_alta/FeatureServer/8"
+      senaletica_amenaza_inundacion: "https://services1.arcgis.com/ESOnuLz5X3I3J4At/arcgis/rest/services/Se%C3%B1al%C3%A9tica_Zona_de_Amenaza_por_Inundaci%C3%B3n/FeatureServer/7"
+      zonas_inundables_tr10: "https://services1.arcgis.com/ESOnuLz5X3I3J4At/arcgis/rest/services/Zonas_Inundables_TR10/FeatureServer/3"
+    notas_integracion:
+      - "2026-12-20: ítem del visor b8701ea0edba4f8fa188447aefab8087 con acceso «public»; la ATM remite a este visor para consultar coordenadas de los puntos señalizados."
+      - "Eventos de Inundaciones: 491 reportes 2011-04-03 a 2026-06-08, solo fecha (sin hora); 150 direcciones identifican viviendas (MZ/SOLAR): se depuran y los puntos se generalizan a 200 m."
+      - "CORS abierto (*): el sitio lee señalética, marea alta y vías inundables en vivo sin copiarlas."
     prioridad: "muy_alta"
-    estado_integracion: "solicitar_capas"
+    estado_integracion: "integrado_lectura_publica"
 
   - id: "inamhi_pronostico"
     institucion: "Instituto Nacional de Meteorología e Hidrología (INAMHI)"
@@ -83,8 +93,17 @@ fuentes:
     cobertura: "Ecuador; solicitar estaciones de Guayaquil y cuencas pertinentes"
     licencia: "Sin licencia formal publicada; la página invoca la LOTAIP. Pedir condiciones por escrito"
     contacto_datos: "datos@inamhi.gob.ec"
+    fuentes_publicas_integradas:
+      boletin_diario: "https://www.inamhi.gob.ec/guayaquil/registrodgy.pdf (solo el último; se archiva a diario)"
+      boletin_mensual: "https://www.inamhi.gob.ec/guayaquil/bol_men_cli.pdf"
+      csv_mensual: "https://www.datosabiertos.gob.ec/dataset/precipitacion-total-mensual (hasta dic-2019)"
+      lista_estaciones: "https://inamhi.gob.ec/api_visor/station_information/estaciones/visores/?id_aplicacion=vs_1h_inh"
+    notas_integracion:
+      - "2026-12-20: el endpoint de datos horarios del visor responde 403 «solo acepta peticiones desde el visor de INAMHI»: no se elude; pedir las series formalmente."
+      - "Los boletines nombran estaciones (p. ej., «PVA Santa Ana») sin coordenadas; no se ubican hasta tener la correspondencia oficial."
+      - "El boletín diario publicado el 2026-12-20 era el Nro 204 del 29-oct-2026: la URL no siempre está al día."
     prioridad: "muy_alta"
-    estado_integracion: "solicitud_pendiente"
+    estado_integracion: "parcial_boletines_publicos"
 
   - id: "inocar_mareas"
     institucion: "Instituto Oceanográfico y Antártico de la Armada (INOCAR)"
@@ -95,11 +114,14 @@ fuentes:
     estacion: "Guayaquil-Río"
     cobertura: "Estaciones mareográficas del Ecuador"
     licencia: "Verificar; algunas publicaciones pueden tener costo"
+    acceso: "https://www.inocar.mil.ec/mareas/diario_mareas.php?cp=374&fecha=AAAA-MM-DD (formulario público; 3 días por consulta; datos desde 2003-01-01)"
     limitaciones:
       - "Registrar datum vertical y zona horaria."
       - "No mezclar alturas referidas a diferentes datums."
+      - "La respuesta no indica datum ni zona horaria: se registra «no indicado» y se asume hora local (pendiente de confirmar con el INOCAR)."
+      - "Son predicciones astronómicas; el residuo (observado − predicho) requiere la serie del mareógrafo."
     prioridad: "muy_alta"
-    estado_integracion: "pendiente"
+    estado_integracion: "integrado"
 
   - id: "nasa_gpm_imerg"
     institucion: "NASA / Global Precipitation Measurement"
@@ -126,11 +148,13 @@ fuentes:
     cobertura: "Ecuador"
     licencia: "Open Database License (ODbL)"
     atribucion: "© OpenStreetMap contributors"
+    acceso_usado: "Una consulta a la API Overpass (calles con nombre y lugares) acotada a Guayaquil urbano"
     limitaciones:
       - "Verificar actualidad y completitud de cada objeto."
       - "Los puntos de interés no son un inventario oficial."
+      - "Algunas calles céntricas tienen nombres incompletos (p. ej., Lizardo García, Ayacucho): ciertos cruces no se resuelven."
     prioridad: "alta"
-    estado_integracion: "pendiente"
+    estado_integracion: "integrado_geocodificacion"
 
   - id: "sentinel1"
     institucion: "Copernicus / Agencia Espacial Europea"
@@ -217,6 +241,7 @@ fuentes:
       - "Transcripción manual; no hacer scraping de X/Twitter ni de sitios que lo prohíban."
       - "Sesgo hacia avenidas con cámaras y tránsito; subregistro en barrios periféricos."
       - "La hora es la de corte del boletín, no la del inicio de la anegación."
+    archivo: "datos/referencia/fuentes_eventos.yaml"
     prioridad: "muy_alta"
     estado_integracion: "captura_manual"
 

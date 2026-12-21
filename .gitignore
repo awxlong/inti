@@ -28,3 +28,11 @@ datos/procesados/**
 # Derivado de capas municipales sin licencia declarada (CLAUDE.md §11): no subir a un repositorio
 # público hasta tener autorización del Municipio. Se regenera con scripts/construir_toponimos.py.
 datos/referencia/toponimos.yaml
+datos/referencia/toponimos_osm.parquet
+
+# Material de trabajo sin procesar
+datos/borrador/
+
+# Datos generados del sitio (pueden incluir registros sin revisar o sin licencia de redistribución)
+sitio/datos/
+sitio/descargas/

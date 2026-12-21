@@ -32,7 +32,20 @@ las capas 4 (sectores de nomenclatura), 5 (cooperativas y urbanizaciones), 9 (pa
   redondeado hacia arriba a múltiplos de 50 m. Un sector puede tener ±2 000 m: el mapa lo muestra.
 - Partes del mismo nombre a menos de 200 m se fusionan; homónimos más lejanos quedan separados.
 
+## Puntos críticos
+
+Registros con precisión ≤ 250 m se unen si están a ≤ 250 m (componentes conexas, equivalente a
+DBSCAN con `min_samples = 1`). Los de menor precisión (sectores, parroquias) quedan como «áreas»
+separadas. El número de eventos de un punto es el número de **días distintos** con reporte.
+
+## Mareas
+
+Serie de pleamares y bajamares predichas (INOCAR, Guayaquil-Río) desde 2023. Por día: pleamar
+máxima y su hora, bajamar mínima, rango y fase lunar marcada por la fuente; `dias_desde_sicigia`
+aproxima aguaje (0–2 días de luna nueva o llena). El calendario del sitio marca las pleamares
+≥ percentil 90 de la serie; es un umbral descriptivo, no un umbral de anegación.
+
 ## Pendiente
 
-Puntos críticos (DBSCAN), eventos de lluvia, variables de marea, umbrales y validación temporal
-(Fases 2–3). Ver CLAUDE.md §6.
+Revisión humana del inventario importado, lluvia por evento (INAMHI horaria o IMERG), umbrales y
+validación temporal (Fases 2–3). Ver CLAUDE.md §6.

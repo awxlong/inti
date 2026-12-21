@@ -28,6 +28,7 @@ from guayaquil_resiliente.esquemas import TipoUbicacion
 
 PRECISION_INTERSECCION_M = 50
 TOLERANCIA_CRUCE_M = 15  # vías que no se tocan por errores de digitalización
+DISTANCIA_MISMA_VIA_M = 60  # misma vía en dos fuentes (Municipio y OSM)
 UMBRAL_DIFUSO = 88
 MAX_CANDIDATOS = 5
 
@@ -143,6 +144,39 @@ def _punto_y_precision(t: Toponimo) -> tuple[BaseGeometry, int]:
     return g, t.precision_m
 
 
+def _mismo_lugar(a: Toponimo, b: Toponimo) -> bool:
+    """Dos entradas del mismo tipo que describen el mismo lugar en fuentes distintas."""
+    if a.tipo_ubicacion != b.tipo_ubicacion:
+        return False
+    distancia = a.geometria.distance(b.geometria)
+    if a.tipo_ubicacion == TipoUbicacion.TRAMO_VIA:
+        return distancia <= DISTANCIA_MISMA_VIA_M
+    return distancia <= max(a.precision_m, b.precision_m)
+
+
+def colapsar_duplicados(toponimos: list[Toponimo]) -> list[Toponimo]:
+    """Conserva el primero (las fuentes van en orden de prioridad) de cada grupo duplicado."""
+    salida: list[Toponimo] = []
+    for t in toponimos:
+        if not any(_mismo_lugar(t, u) for u in salida):
+            salida.append(t)
+    return salida
+
+
+_TIPOS_VIA = {
+    "avenida", "calle", "boulevard", "bulevar", "callejon", "doctor", "general", "ingeniero",
+    "presidente", "via",
+}  # fmt: skip
+_PATRON_ENTRE = re.compile(r"^(?P<a>.+?),?\s+entre\s+(?P<b>.+?)\s+y\s+(?P<c>.+)$", re.IGNORECASE)
+_RANGO_ESTADO = {"exacto": 0, "difuso": 1, "ambiguo": 2, "desconocido": 3}
+
+
+def clave_via(texto: str) -> str:
+    """Clave de vía sin palabras de tipo («Av.», «Calle», «Dr.», «General»…)."""
+    fichas = [f for f in clave(texto).split() if f not in _TIPOS_VIA]
+    return " ".join(fichas) or clave(texto)
+
+
 class Geocodificador:
     def __init__(self, toponimos: list[Toponimo], umbral_difuso: int = UMBRAL_DIFUSO):
         self.toponimos = toponimos
@@ -154,7 +188,9 @@ class Geocodificador:
                 for k in {normalizar(nombre), clave(nombre)}:
                     if t not in self._indice[k]:
                         self._indice[k].append(t)
-                    if t.tipo_ubicacion == TipoUbicacion.TRAMO_VIA and t not in self._vias[k]:
+                if t.tipo_ubicacion == TipoUbicacion.TRAMO_VIA:
+                    k = clave_via(nombre)
+                    if t not in self._vias[k]:
                         self._vias[k].append(t)
         self._claves = list(self._indice)
 
@@ -163,6 +199,19 @@ class Geocodificador:
     def desde_yaml(cls, ruta: str | Path, ruta_alias: str | Path | None = None) -> Geocodificador:
         return cls(cargar_toponimos(ruta, ruta_alias))
 
+    @classmethod
+    def desde_referencia(
+        cls,
+        ruta_yaml: str | Path,
+        ruta_osm: str | Path | None = None,
+        ruta_alias: str | Path | None = None,
+    ) -> Geocodificador:
+        """Diccionario municipal (prioritario) + OSM (si existe) + alias curados."""
+        toponimos = cargar_toponimos(ruta_yaml, ruta_alias) if Path(ruta_yaml).exists() else []
+        if ruta_osm and Path(ruta_osm).exists():
+            toponimos += cargar_toponimos_parquet(ruta_osm, ruta_alias)
+        return cls(toponimos)
+
     # ------------------------------------------------------------------ API
     def geocodificar(self, texto: str) -> ResultadoGeocodificacion:
         texto = (texto or "").strip()
@@ -170,16 +219,46 @@ class Geocodificador:
             return ResultadoGeocodificacion(
                 texto, EstadoGeocodificacion.DESCONOCIDO, mensaje="Texto vacío."
             )
-        partes = [p for p in _SEPARADOR_INTERSECCION.split(texto) if p.strip()]
-        if len(partes) == 2:
-            resultado = self._interseccion(texto, partes[0], partes[1])
-            if resultado is not None:
-                return resultado
-        return self._buscar(texto)
+        resultado = self._geocodificar_segmento(texto)
+        segmentos = [s.strip() for s in texto.split(",") if s.strip()]
+        if len(segmentos) > 1 and resultado.estado != EstadoGeocodificacion.EXACTO:
+            for segmento in segmentos:
+                r = self._geocodificar_segmento(segmento)
+                if r.geometria is None:
+                    continue
+                if resultado.geometria is None or (_RANGO_ESTADO[r.estado], r.precision_m) < (
+                    _RANGO_ESTADO[resultado.estado],
+                    resultado.precision_m,
+                ):
+                    r.toponimo_original = texto
+                    r.estado = EstadoGeocodificacion.DIFUSO
+                    r.metodo_geocodificacion = f"{r.metodo_geocodificacion}+segmento"
+                    r.mensaje = f"Se ubicó solo el segmento «{segmento}». {r.mensaje}"
+                    resultado = r
+        return resultado
 
     # ------------------------------------------------------------------ internos
+    def _geocodificar_segmento(self, texto: str) -> ResultadoGeocodificacion:
+        entre = _PATRON_ENTRE.match(texto)
+        if entre:
+            r = self._tramo_entre(texto, entre["a"], entre["b"], entre["c"])
+            if r is not None:
+                return r
+        partes = [p for p in _SEPARADOR_INTERSECCION.split(texto) if p.strip()]
+        if len(partes) == 2:
+            r = self._interseccion(texto, partes[0], partes[1])
+            if r is not None:
+                return r
+        return self._buscar(texto)
+
     def _buscar(self, texto: str) -> ResultadoGeocodificacion:
         exactos = self._indice.get(normalizar(texto)) or self._indice.get(clave(texto)) or []
+        metodo = "diccionario"
+        if not exactos:
+            vias, exacta = self._buscar_via(texto)
+            if vias and exacta:
+                exactos, metodo = vias, "diccionario_via"
+        exactos = colapsar_duplicados(exactos)
         if len(exactos) == 1:
             t = exactos[0]
             geom, prec = _punto_y_precision(t)
@@ -189,7 +268,7 @@ class Geocodificador:
                 geom,
                 t.tipo_ubicacion,
                 prec,
-                "diccionario",
+                metodo,
                 [Candidato(t, 100.0, geom, prec)],
                 f"Coincidencia exacta con «{t.nombre}» ({t.fuente}).",
             )
@@ -241,23 +320,20 @@ class Geocodificador:
     def _buscar_via(self, texto: str) -> tuple[list[Toponimo], bool]:
         """Devuelve (vías, exacta). Parcial: todas las palabras de la consulta están en el nombre
         oficial (p. ej., «Benjamín Rosales» → «Benjamín Rosales Aspiazu»); exige ≥ 2 palabras."""
-        exactas = self._vias.get(normalizar(texto)) or self._vias.get(clave(texto))
-        if exactas:
-            return exactas, True
-        fichas = set(clave(texto).split()) - {"avenida", "calle"}
+        k = clave_via(texto)
+        if self._vias.get(k):
+            return self._vias[k], True
+        fichas = set(k.split())
         if len(fichas) < 2:
             return [], False
         parciales: list[Toponimo] = []
-        for k, vias in self._vias.items():
-            if fichas <= set(k.split()):
+        for kv, vias in self._vias.items():
+            if fichas <= set(kv.split()):
                 parciales.extend(v for v in vias if v not in parciales)
         return parciales, False
 
-    def _interseccion(self, texto: str, a: str, b: str) -> ResultadoGeocodificacion | None:
-        (vias_a, exacta_a), (vias_b, exacta_b) = self._buscar_via(a), self._buscar_via(b)
-        if not vias_a or not vias_b:
-            return None
-        exacta = exacta_a and exacta_b
+    @staticmethod
+    def _cruces(vias_a: list[Toponimo], vias_b: list[Toponimo]):
         puntos = []
         for va in vias_a:
             for vb in vias_b:
@@ -268,6 +344,19 @@ class Geocodificador:
                     # Cruce en «T» digitalizado corto: punto medio entre los más cercanos.
                     p1, p2 = nearest_points(va.geometria, vb.geometria)
                     puntos.append((va, vb, Point((p1.x + p2.x) / 2, (p1.y + p2.y) / 2)))
+        return puntos
+
+    @staticmethod
+    def _disperso(puntos) -> bool:
+        centro = puntos[0][2]
+        return any(p[2].distance(centro) > 2 * PRECISION_INTERSECCION_M for p in puntos[1:])
+
+    def _interseccion(self, texto: str, a: str, b: str) -> ResultadoGeocodificacion | None:
+        (vias_a, exacta_a), (vias_b, exacta_b) = self._buscar_via(a), self._buscar_via(b)
+        if not vias_a or not vias_b:
+            return None
+        exacta = exacta_a and exacta_b
+        puntos = self._cruces(vias_a, vias_b)
         if not puntos:
             return ResultadoGeocodificacion(
                 texto,
@@ -281,8 +370,7 @@ class Geocodificador:
             return Candidato(t, 100.0 if exacta else 90.0, p, PRECISION_INTERSECCION_M)
 
         # Si los cruces están dispersos (> 2 × precisión), es ambiguo.
-        centro = puntos[0][2]
-        if any(p[2].distance(centro) > 2 * PRECISION_INTERSECCION_M for p in puntos[1:]):
+        if self._disperso(puntos):
             return ResultadoGeocodificacion(
                 texto,
                 EstadoGeocodificacion.AMBIGUO,
@@ -310,6 +398,37 @@ class Geocodificador:
             mensaje,
         )
 
+    def _tramo_entre(self, texto: str, a: str, b: str, c: str) -> ResultadoGeocodificacion | None:
+        """«A, entre B y C»: punto medio del tramo de A entre sus cruces con B y con C."""
+        (vias_a, ea), (vias_b, eb), (vias_c, ec) = (self._buscar_via(x) for x in (a, b, c))
+        if not (vias_a and vias_b and vias_c):
+            return None
+        cruces_b, cruces_c = self._cruces(vias_a, vias_b), self._cruces(vias_a, vias_c)
+        if not cruces_b or not cruces_c or self._disperso(cruces_b) or self._disperso(cruces_c):
+            return None
+        pb, pc = cruces_b[0][2], cruces_c[0][2]
+        medio = Point((pb.x + pc.x) / 2, (pb.y + pc.y) / 2)
+        precision = int(math.ceil((pb.distance(pc) / 2 + PRECISION_INTERSECCION_M) / 50) * 50)
+        exacta = ea and eb and ec
+        nombre_a = cruces_b[0][0].nombre
+        t = Toponimo(
+            f"{nombre_a} entre {cruces_b[0][1].nombre} y {cruces_c[0][1].nombre}",
+            TipoUbicacion.TRAMO_VIA,
+            medio,
+            precision,
+            cruces_b[0][0].fuente,
+        )
+        return ResultadoGeocodificacion(
+            texto,
+            EstadoGeocodificacion.EXACTO if exacta else EstadoGeocodificacion.DIFUSO,
+            medio,
+            TipoUbicacion.TRAMO_VIA,
+            precision,
+            "diccionario_tramo_entre" + ("" if exacta else "_parcial"),
+            [Candidato(t, 100.0 if exacta else 90.0, medio, precision)],
+            f"Tramo de «{nombre_a}» entre dos cruces (±{precision} m).",
+        )
+
 
 # ---------------------------------------------------------------------- YAML
 def cargar_toponimos(ruta: str | Path, ruta_alias: str | Path | None = None) -> list[Toponimo]:
@@ -335,6 +454,63 @@ def cargar_toponimos(ruta: str | Path, ruta_alias: str | Path | None = None) -> 
                 fuente=e.get("fuente", "desconocida"),
                 alias=alias,
                 contexto=e.get("contexto"),
+            )
+        )
+    return salida
+
+
+def _alias_curados(ruta_alias: str | Path | None) -> dict[str, list[str]]:
+    alias: dict[str, list[str]] = {}
+    if ruta_alias and Path(ruta_alias).exists():
+        crudo = yaml.safe_load(Path(ruta_alias).read_text("utf-8")) or {}
+        for nombre, lista in (crudo.get("alias") or {}).items():
+            alias.setdefault(clave(nombre), []).extend(lista or [])
+    return alias
+
+
+def guardar_toponimos_parquet(toponimos: list[Toponimo], ruta: str | Path) -> Path:
+    import pandas as pd
+    from shapely import wkb
+
+    df = pd.DataFrame(
+        [
+            {
+                "nombre": t.nombre,
+                "tipo_ubicacion": t.tipo_ubicacion.value,
+                "precision_m": t.precision_m,
+                "fuente": t.fuente,
+                "alias": list(t.alias),
+                "contexto": t.contexto,
+                "geometria_wkb": wkb.dumps(t.geometria),
+            }
+            for t in toponimos
+        ]
+    )
+    ruta = Path(ruta)
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(ruta)
+    return ruta
+
+
+def cargar_toponimos_parquet(
+    ruta: str | Path, ruta_alias: str | Path | None = None
+) -> list[Toponimo]:
+    import pandas as pd
+    from shapely import wkb
+
+    extra = _alias_curados(ruta_alias)
+    salida = []
+    for fila in pd.read_parquet(ruta).itertuples(index=False):
+        alias = tuple(fila.alias) + tuple(extra.get(clave(fila.nombre), ()))
+        salida.append(
+            Toponimo(
+                nombre=fila.nombre,
+                tipo_ubicacion=TipoUbicacion(fila.tipo_ubicacion),
+                geometria=wkb.loads(fila.geometria_wkb),
+                precision_m=int(fila.precision_m),
+                fuente=fila.fuente,
+                alias=alias,
+                contexto=fila.contexto,
             )
         )
     return salida

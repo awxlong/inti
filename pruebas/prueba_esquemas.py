@@ -118,3 +118,13 @@ def prueba_datos_personales_se_rechazan(crear_evento, texto):
 def prueba_cuenta_institucional_si_se_permite():
     assert buscar_datos_personales("Publicado por @segura_ep a las 14:00") == []
     assert buscar_datos_personales("Av. 9 de Octubre y Calle 40") == []
+
+
+def prueba_resolucion_dia_exige_medianoche(crear_evento, ayer):
+    from guayaquil_resiliente.esquemas import ResolucionTemporal
+
+    medianoche = ayer.replace(hour=0, minute=0, second=0)
+    r = crear_evento(fecha_hora_corte=medianoche, resolucion_temporal="dia")
+    assert r.resolucion_temporal is ResolucionTemporal.DIA
+    with pytest.raises(ErrorValidacion, match="00:00"):
+        crear_evento(fecha_hora_corte=medianoche.replace(hour=14), resolucion_temporal="dia")

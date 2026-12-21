@@ -14,6 +14,8 @@ ORIGINALES = DATOS / "originales"
 PROCESADOS = DATOS / "procesados"
 REFERENCIA = DATOS / "referencia"
 RUTA_TOPONIMOS = REFERENCIA / "toponimos.yaml"
+RUTA_TOPONIMOS_OSM = REFERENCIA / "toponimos_osm.parquet"
+RUTA_ALIAS = REFERENCIA / "alias_toponimos.yaml"
 RUTA_INVENTARIO = Path(os.environ.get("GR_RUTA_INVENTARIO") or (PROCESADOS / "inventario.duckdb"))
 
 ZONA_HORARIA = ZoneInfo("America/Guayaquil")

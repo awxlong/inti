@@ -40,15 +40,22 @@ CREATE TABLE IF NOT EXISTS {TABLA} (
     id_boletin              VARCHAR,
     licencia                VARCHAR,
     calidad                 VARCHAR,
-    fecha_ingesta           TIMESTAMPTZ NOT NULL
+    fecha_ingesta           TIMESTAMPTZ NOT NULL,
+    resolucion_temporal     VARCHAR NOT NULL DEFAULT 'hora'
 )
 """
+
+# Migraciones para bases creadas con versiones anteriores del esquema.
+_MIGRACIONES = [
+    f"ALTER TABLE {TABLA} ADD COLUMN IF NOT EXISTS resolucion_temporal VARCHAR DEFAULT 'hora'",
+]
 
 _COLUMNAS = [
     "id_registro", "fecha_hora_corte", "toponimo_original", "tipo_ubicacion", "geometria_wkb",
     "precision_m", "metodo_geocodificacion", "institucion_informante", "url_fuente",
     "fecha_consulta", "tipo_fuente", "profundidad_cm", "causa_mencionada",
     "revisado_por_persona", "notas", "id_boletin", "licencia", "calidad", "fecha_ingesta",
+    "resolucion_temporal",
 ]  # fmt: skip
 
 # Columnas que se publican (sin `notas` internas ni metadatos de ingesta).
@@ -56,6 +63,7 @@ COLUMNAS_PUBLICAS = [
     "id_registro", "fecha_hora_corte", "toponimo_original", "tipo_ubicacion", "precision_m",
     "metodo_geocodificacion", "institucion_informante", "url_fuente", "fecha_consulta",
     "tipo_fuente", "profundidad_cm", "causa_mencionada", "id_boletin", "licencia",
+    "resolucion_temporal",
 ]  # fmt: skip
 
 
@@ -69,6 +77,8 @@ class Almacen:
         self._con = duckdb.connect(str(ruta))
         self._con.execute("SET TimeZone = 'America/Guayaquil'")
         self._con.execute(_DDL)
+        for migracion in _MIGRACIONES:
+            self._con.execute(migracion)
 
     def cerrar(self) -> None:
         self._con.close()
@@ -91,6 +101,28 @@ class Almacen:
             filas,
         )
         return len(filas)
+
+    def marcar_revisados(self, ids: Iterable[str]) -> int:
+        """Marca registros como revisados por una persona. Devuelve cuántos cambiaron."""
+        ids = list(ids)
+        if not ids:
+            return 0
+        marcadores = ", ".join("?" for _ in ids)
+        antes = self._con.execute(
+            f"SELECT count(*) FROM {TABLA} WHERE revisado_por_persona AND id_registro IN "
+            f"({marcadores})",
+            ids,
+        ).fetchone()[0]
+        self._con.execute(
+            f"UPDATE {TABLA} SET revisado_por_persona = TRUE WHERE id_registro IN ({marcadores})",
+            ids,
+        )
+        despues = self._con.execute(
+            f"SELECT count(*) FROM {TABLA} WHERE revisado_por_persona AND id_registro IN "
+            f"({marcadores})",
+            ids,
+        ).fetchone()[0]
+        return despues - antes
 
     # ------------------------------------------------------------------ lectura
     def contar(self) -> int:

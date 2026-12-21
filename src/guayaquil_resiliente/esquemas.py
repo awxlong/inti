@@ -47,6 +47,15 @@ class TipoFuente(StrEnum):
     REGISTRO_OFICIAL = "registro_oficial"  # entregado formalmente (LOTAIP)
     BOLETIN_OFICIAL = "boletin_oficial"  # publicación pública de la institución
     PRENSA = "prensa"  # nota de prensa que cita a una institución
+    CAPA_OFICIAL_PUBLICA = "capa_oficial_publica"  # capa GIS publicada por la institución
+
+
+class ResolucionTemporal(StrEnum):
+    """Qué tan exacta es `fecha_hora_corte`."""
+
+    HORA = "hora"  # hora de corte del reporte institucional
+    HORA_APROXIMADA = "hora_aproximada"  # cota superior (p. ej., hora de publicación de la nota)
+    DIA = "dia"  # solo se conoce la fecha; la hora guardada es 00:00 y no significa nada
 
 
 PROFUNDIDAD_MAXIMA_CM = 300
@@ -98,6 +107,7 @@ class EventoAnegacion:
     revisado_por_persona: bool = False
     notas: str | None = None
     id_boletin: str | None = None  # agrupa los lugares transcritos de una misma fuente
+    resolucion_temporal: ResolucionTemporal = ResolucionTemporal.HORA
     licencia: str = "Hechos extraídos de fuente pública; ver url_fuente"
     calidad: str | None = None
     id_registro: str = field(default_factory=lambda: str(uuid.uuid4()))
@@ -113,6 +123,10 @@ class EventoAnegacion:
             self.tipo_fuente = _enum(TipoFuente, self.tipo_fuente, "tipo_fuente")
         if isinstance(self.tipo_ubicacion, str):
             self.tipo_ubicacion = _enum(TipoUbicacion, self.tipo_ubicacion, "tipo_ubicacion")
+        if isinstance(self.resolucion_temporal, str):
+            self.resolucion_temporal = _enum(
+                ResolucionTemporal, self.resolucion_temporal, "resolucion_temporal"
+            )
         if isinstance(self.causa_mencionada, str):
             self.causa_mencionada = _enum(
                 CausaMencionada, self.causa_mencionada, "causa_mencionada"
@@ -156,6 +170,13 @@ class EventoAnegacion:
             raise ErrorValidacion("fecha_consulta está en el futuro.")
         if self.fecha_consulta < self.fecha_hora_corte.date():
             raise ErrorValidacion("fecha_consulta es anterior a la fecha del boletín.")
+
+        if self.resolucion_temporal == ResolucionTemporal.DIA and (
+            self.fecha_hora_corte.hour or self.fecha_hora_corte.minute
+        ):
+            raise ErrorValidacion(
+                "Con resolucion_temporal = 'dia' la hora debe ser 00:00 (no se inventa una hora)."
+            )
 
         self._validar_ubicacion()
 
