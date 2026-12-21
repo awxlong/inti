@@ -1,0 +1,15 @@
+{
+  "id": 99,
+  "name": "CAPA FICTICIA DE SECTORES",
+  "type": "Feature Layer",
+  "geometryType": "esriGeometryPolygon",
+  "copyrightText": "",
+  "maxRecordCount": 2,
+  "objectIdField": "OBJECTID",
+  "advancedQueryCapabilities": {"supportsPagination": true},
+  "fields": [
+    {"name": "OBJECTID", "type": "esriFieldTypeOID"},
+    {"name": "SECT_NOMEN", "type": "esriFieldTypeString"},
+    {"name": "created_user", "type": "esriFieldTypeString"}
+  ]
+}

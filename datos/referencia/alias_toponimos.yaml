@@ -1,0 +1,5 @@
+# Alias curados a mano: nombre oficial (como en toponimos.yaml) → grafías usadas en boletines.
+# Este archivo NO lo sobrescribe construir_toponimos.py. Agregue alias solo cuando esté seguro
+# de que se refieren al mismo lugar.
+alias:
+  Monte Sinahi: ["Monte Sinaí", "Monte Sinai"]

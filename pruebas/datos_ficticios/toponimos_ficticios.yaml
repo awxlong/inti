@@ -1,0 +1,22 @@
+# DATOS FICTICIOS para pruebas y modo demostración. Nombres y coordenadas inventados.
+version: 1
+crs: "EPSG:32717"
+procedencia: "Ficticio — no corresponde a lugares reales"
+toponimos:
+  - {nombre: "Sector Ficticio Alfa", tipo_ubicacion: sector, x: 620000.0, y: 9760000.0, precision_m: 800, fuente: ficticio}
+  - {nombre: "Coop. Las Garzas Ficticias VI", tipo_ubicacion: sector, x: 615000.0, y: 9768000.0, precision_m: 400, fuente: ficticio}
+  - {nombre: "Parroquia Ficticia Norte", tipo_ubicacion: parroquia, x: 618000.0, y: 9770000.0, precision_m: 3000, fuente: ficticio}
+  - {nombre: "Barrio Ficticio Duplicado", tipo_ubicacion: sector, x: 612000.0, y: 9755000.0, precision_m: 300, fuente: ficticio}
+  - {nombre: "Barrio Ficticio Duplicado", tipo_ubicacion: sector, x: 628000.0, y: 9775000.0, precision_m: 300, fuente: ficticio}
+  - {nombre: "Monte Inventado", tipo_ubicacion: sector, x: 610000.0, y: 9765000.0, precision_m: 1200, fuente: ficticio}
+  - nombre: "Avenida Ficticia Uno"
+    tipo_ubicacion: tramo_via
+    wkt: "LINESTRING (619000 9761000, 621000 9761000)"
+    precision_m: 1000
+    fuente: ficticio
+    alias: ["Avenida 5 Ficticia"]
+  - nombre: "Calle Ficticia 40"
+    tipo_ubicacion: tramo_via
+    wkt: "LINESTRING (620000 9760000, 620000 9762000)"
+    precision_m: 1000
+    fuente: ficticio

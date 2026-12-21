@@ -1,0 +1,1 @@
+"""Subpaquete de Guayaquil Resiliente."""

@@ -1,0 +1,30 @@
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+.DS_Store?
+Thumbs.db
+datos/originales/**
+!datos/originales/.gitkeep
+datos/procesados/**
+!datos/procesados/.gitkeep
+*.tif
+*.tiff
+*.hdf5
+*.h5
+*.grib
+*.grb
+*.nc
+*.netcdf
+*.osm.pbf
+*.gpkg
+
+# Derivado de capas municipales sin licencia declarada (CLAUDE.md §11): no subir a un repositorio
+# público hasta tener autorización del Municipio. Se regenera con scripts/construir_toponimos.py.
+datos/referencia/toponimos.yaml

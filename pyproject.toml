@@ -1,0 +1,53 @@
+[project]
+name = "guayaquil-resiliente"
+version = "0.1.0"
+description = "Inventario abierto y fechado de anegaciones urbanas en Guayaquil, vinculado a lluvia y marea."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "duckdb>=1.1",
+    "geopandas>=1.0",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "pyproj>=3.6",
+    "pyyaml>=6.0",
+    "rapidfuzz>=3.9",
+    "requests>=2.32",
+    "shapely>=2.0",
+    "streamlit>=1.40",
+    "tenacity>=9.0",
+]
+
+[project.optional-dependencies]
+# Extracción opcional de topónimos con un modelo de lenguaje local (CLAUDE.md §8.1).
+# No forma parte del núcleo: el proyecto debe funcionar sin GPU ni modelos.
+ml = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/guayaquil_resiliente"]
+
+[tool.pytest.ini_options]
+testpaths = ["pruebas"]
+python_files = ["prueba_*.py"]
+python_classes = ["Prueba*"]
+python_functions = ["prueba_*"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "pruebas", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
