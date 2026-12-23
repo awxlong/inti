@@ -45,6 +45,84 @@ máxima y su hora, bajamar mínima, rango y fase lunar marcada por la fuente; `d
 aproxima aguaje (0–2 días de luna nueva o llena). El calendario del sitio marca las pleamares
 ≥ percentil 90 de la serie; es un umbral descriptivo, no un umbral de anegación.
 
+## Verificación automática antes de la revisión humana
+
+`inventario/revision.py` (versión de reglas en `VERSION_REGLAS`) clasifica cada registro sin
+revisar como **verificado** o **por revisar**. Nunca marca `revisado_por_persona`: eso solo lo
+hace una persona en la herramienta.
+
+**Capa de eventos de SEGURA EP:**
+
+| Verificación | Criterio | Resultado |
+|---|---|---|
+| Geometría frente a LATITUD/LONGITUD | ≤ 200 m | pasa |
+| | coordenada repetida con ≥ 2 direcciones distintas (genérica) | pasa; se usa la geometría |
+| | 200 m – 1 km | pasa; la diferencia se suma a `precision_m` |
+| | > 1 km | por revisar; se ofrecen ambas ubicaciones |
+| Parroquia urbana declarada | el punto cae en otra parroquia urbana, o a > 5 km de la declarada | por revisar |
+| Parroquia rural declarada | el punto cae en una parroquia urbana, o a > 40 km de la mediana de sus registros | por revisar |
+| Fecha | no coincide con los campos AÑO o MES de la misma fila | por revisar |
+| Coordenada repetida | la misma coordenada con ≥ 3 direcciones distintas | por revisar |
+| Sector nombrado en la dirección (solo parroquias urbanas) | el diccionario lo ubica a > 3 km y ningún otro sector nombrado está cerca | por revisar |
+| Privacidad | tratamientos personales («Sr.», «Familia Pérez»), números sueltos | por revisar |
+
+Cuando las dos coordenadas de la fuente discrepan, se **sugiere** la que está al menos 1,5 km más
+cerca de su parroquia (polígono urbano o mediana rural). Si ambas son compatibles, no hay
+sugerencia.
+
+**Reportes transcritos (prensa, boletines):** quedan verificados solo si el lugar coincide
+exactamente con el diccionario (cruce, tramo «entre» o lugar con nombre), con precisión ≤ 300 m, y
+si volver a geocodificar da el mismo resultado. Cuando el nombre coincide de forma aproximada y
+hay un único cruce posible, ese cruce se sugiere. Si dos vías no se cruzan en el mapa, se propone
+como candidato el punto donde más se acercan (hasta 800 m), con la separación sumada a la
+precisión; solo se sugiere si están a ≤ 100 m.
+
+**Aprobación en bloque.** Los registros verificados se aprueban con un clic, después de mirarlos
+en el mapa y en una muestra al azar. Quedan marcados como
+`metodo_revision = lote_tras_verificacion_automatica`, distinto de `individual`, para que
+cualquier análisis pueda separarlos. `descartado` con `motivo_descarte` excluye un registro sin
+borrarlo.
+
+**Resultado con los datos públicos (22-dic-2026):** de 522 registros, 463 quedaron verificados y
+59 por revisar (52 casos, porque los reportes de prensa del mismo lugar se agrupan). Entre los 59
+hay 27 discrepancias de más de 1 km entre las dos coordenadas de la fuente (la mayoría en Chongón y
+Monte Sinaí), 5 fechas que contradicen sus campos AÑO y MES, 1 registro sin parroquia, 1 sector
+mal ubicado según el diccionario y 25 registros de prensa que el diccionario no resuelve con
+certeza.
+
+## Lluvia
+
+- **Boletines del INAMHI** (24 h, 07:00–07:00): control automático en
+  `analisis/control_lluvia.py`. Valores > 400 mm se marcan como imposibles y > 200 mm como
+  excepcionales. También se marcan las estaciones que no habían aparecido antes y los boletines
+  con menos de la mitad de las estaciones habituales. Solo se usan los valores que pasan el
+  control o que una persona aprueba.
+- **NASA GPM IMERG V07**: celdas de 0,1° sobre Guayaquil (lat −2,35 a −1,95; lon −80,05 a
+  −79,85). Se usa el producto Final para eventos de más de 100 días y, si no, Late o Early. Los
+  valores de relleno y los negativos quedan vacíos, y los acumulados incompletos no se calculan.
+  Es contexto regional, no lluvia por calle.
+
+## Pronóstico experimental de zonas reportadas
+
+`analisis/pronostico.py`, entrenado con `scripts/entrenar_pronostico.py`; los resultados están en
+[`validacion_pronostico.md`](validacion_pronostico.md).
+
+- **Unidad:** celda de 1 km (EPSG:32717) con al menos un registro de precisión ≤ 1 km, dentro de
+  las celdas IMERG descargadas.
+- **Objetivo:** al menos un reporte de anegación en la zona ese día. No es la profundidad ni la
+  gravedad, porque las fuentes no las dan. Como aproximación a la gravedad del evento se usa el
+  número esperado de zonas reportadas en la ciudad.
+- **Variables:** historial causal de la zona (días con reporte antes del día evaluado), esfuerzo de
+  reporte de la ciudad (días con reportes en los 365 días previos), lluvia IMERG del día y de los 3
+  días previos (log), pleamar máxima predicha y la interacción lluvia × pleamar.
+- **Modelo:** regresión logística (CLAUDE.md §4 Fase 3: sin redes neuronales).
+- **Validación:** ajuste con los días hasta una fecha de corte (por defecto 31-dic-2023) y
+  evaluación con todos los días posteriores. Se compara con (a) solo el historial de la zona,
+  (b) solo lluvia y (c) solo marea. Las métricas son AUC por día, exhaustividad@k y precisión@k,
+  Brier, Spearman de la gravedad y calibración.
+- **Presentación:** orden relativo y frecuencia observada «a de b días» con intervalo de Wilson.
+  Las probabilidades no se muestran (§2.1).
+
 ## Pendiente
 
 Revisión humana del inventario importado, lluvia por evento (INAMHI horaria o IMERG), umbrales y

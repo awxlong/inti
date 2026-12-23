@@ -44,3 +44,11 @@ def crear_evento(ayer):
         return EventoAnegacion(**base)
 
     return _crear
+
+
+@pytest.fixture
+def almacen(tmp_path):
+    from guayaquil_resiliente.inventario.almacenamiento import Almacen
+
+    with Almacen(tmp_path / "inventario.duckdb") as a:
+        yield a

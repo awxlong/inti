@@ -4,12 +4,6 @@ import pytest
 from guayaquil_resiliente.inventario.almacenamiento import Almacen
 
 
-@pytest.fixture
-def almacen(tmp_path):
-    with Almacen(tmp_path / "inventario.duckdb") as a:
-        yield a
-
-
 def prueba_guardar_y_leer_conserva_campos(almacen, crear_evento):
     original = crear_evento(profundidad_cm=30, notas="Boletín de las 14:00")
     almacen.guardar([original])
@@ -99,3 +93,65 @@ def prueba_migracion_de_base_antigua(tmp_path, crear_evento):
     with Almacen(ruta) as a:
         a.guardar([crear_evento()])
         assert a.leer()[0].resolucion_temporal == "hora"
+
+
+def prueba_reimportar_no_pisa_la_revision(almacen, crear_evento):
+    from shapely.geometry import Point
+
+    r = crear_evento(revisado_por_persona=False, huella_fuente="h1")
+    almacen.guardar([r])
+    corregida = {
+        "geometria": Point(620300.0, 9760300.0),
+        "tipo_ubicacion": "interseccion",
+        "precision_m": 50,
+        "metodo_geocodificacion": "revision_humana:manual",
+    }
+    almacen.corregir_ubicacion(r.id_registro, corregida)
+    # La misma fuente vuelve a importarse (con un texto mejor depurado):
+    otra = crear_evento(
+        id_registro=r.id_registro,
+        revisado_por_persona=False,
+        huella_fuente="h1",
+        toponimo_original="Sector Ficticio Alfa (depurado)",
+    )
+    c = almacen.guardar_importacion([otra])
+    assert c["revisados_conservados"] == 1
+    leido = almacen.leer_uno(r.id_registro)
+    assert leido.revisado_por_persona and leido.precision_m == 50
+    assert leido.toponimo_original == "Sector Ficticio Alfa (depurado)"
+    # Si la fuente cambia, vuelve a revisión:
+    cambiada = crear_evento(
+        id_registro=r.id_registro, revisado_por_persona=False, huella_fuente="h2"
+    )
+    assert almacen.guardar_importacion([cambiada])["cambiados"] == 1
+    assert not almacen.leer_uno(r.id_registro).revisado_por_persona
+
+
+def prueba_descartar_exige_motivo_y_no_publica(almacen, crear_evento):
+    r = crear_evento(revisado_por_persona=False)
+    almacen.guardar([r])
+    with pytest.raises(ValueError):
+        almacen.descartar(r.id_registro, "  ")
+    almacen.descartar(r.id_registro, "Duplicado de otro registro")
+    leido = almacen.leer_uno(r.id_registro)
+    assert leido.descartado and not leido.publicable
+    assert "descartado" in leido.motivos_no_publicable()[0]
+
+
+def prueba_aprobacion_en_lote_queda_registrada(almacen, crear_evento):
+    r = crear_evento(revisado_por_persona=False)
+    almacen.guardar([r])
+    almacen.marcar_revisados([r.id_registro], "lote_tras_verificacion_automatica")
+    assert almacen.leer_uno(r.id_registro).metodo_revision == "lote_tras_verificacion_automatica"
+
+
+def prueba_fecha_incierta_sobrevive_a_la_reimportacion(almacen, crear_evento):
+    r = crear_evento(revisado_por_persona=False, huella_fuente="h1")
+    almacen.guardar([r])
+    almacen.marcar_revisados([r.id_registro])
+    almacen.marcar_fecha_incierta(r.id_registro)
+    almacen.guardar_importacion(
+        [crear_evento(id_registro=r.id_registro, revisado_por_persona=False, huella_fuente="h1")]
+    )
+    leido = almacen.leer_uno(r.id_registro)
+    assert leido.fecha_incierta and leido.revisado_por_persona and leido.publicable

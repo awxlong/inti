@@ -54,6 +54,7 @@ def _registro_json(r: EventoAnegacion) -> dict:
         "precision_m": r.precision_m,
         "metodo": r.metodo_geocodificacion,
         "revisado": r.revisado_por_persona,
+        "fecha_incierta": r.fecha_incierta,
     }
 
 
@@ -107,7 +108,12 @@ def _lluvia() -> dict:
     salida: dict = {}
     ruta = PROCESADOS / "lluvia_boletines_diarios.parquet"
     if ruta.exists():
-        d = pd.read_parquet(ruta)
+        from guayaquil_resiliente.analisis.control_lluvia import controlar_diarios, leer_decisiones
+
+        d = controlar_diarios(
+            pd.read_parquet(ruta), leer_decisiones(PROCESADOS / "revision_lluvia.json")
+        )
+        d = d[d["estado"].isin(["valido_automatico", "aprobado"])]  # lo dudoso no se muestra
         salida["diaria"] = [
             {
                 "inicio": pd.Timestamp(r.inicio).isoformat(),
@@ -118,6 +124,19 @@ def _lluvia() -> dict:
             }
             for r in d.itertuples()
         ]
+    from guayaquil_resiliente.ingesta import nasa_imerg
+
+    if nasa_imerg.RUTA_DIARIA.exists():
+        im = pd.read_parquet(nasa_imerg.RUTA_DIARIA)
+        im["dia_utc"] = pd.to_datetime(im["inicio"], utc=True).dt.strftime("%Y-%m-%d")
+        # Media de las celdas sobre Guayaquil; si falta alguna celda, el día queda sin dato.
+        media = im.groupby(["dia_utc", "producto"])["precipitacion_mm"].agg(
+            lambda v: None if v.isna().any() else round(float(v.mean()), 1)
+        )
+        salida["imerg_diaria"] = {
+            dia: {"mm": mm, "producto": prod} for (dia, prod), mm in media.items()
+        }
+        salida["imerg_etiqueta"] = nasa_imerg.ETIQUETA
     ruta = PROCESADOS / "lluvia_boletines_mensuales.parquet"
     if ruta.exists():
         m = pd.read_parquet(ruta)
@@ -157,7 +176,7 @@ def construir_datos(
     registros: list[EventoAnegacion], borrador: bool, hoy: date | None = None
 ) -> dict:
     hoy = hoy or datetime.now(ZONA_HORARIA).date()
-    incluidos = [r for r in registros if borrador or r.publicable]
+    incluidos = [r for r in registros if not r.descartado and (borrador or r.publicable)]
     puntos = []
     for p in agrupar(incluidos):
         w = a_web(p.geometria)

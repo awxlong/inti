@@ -1,0 +1,52 @@
+# Catálogo cerrado de acciones para los borradores de «plan de vigilancia» (uso interno).
+#
+# Son PROPUESTAS DEL PROYECTO, no protocolos oficiales: deben validarse con SEGURA EP, la SNGR y
+# los comités comunitarios antes de cualquier uso operativo (CLAUDE.md §11). El modelo de lenguaje
+# solo puede elegir acciones de esta lista y zonas de la lista priorizada; nunca redacta acciones
+# nuevas. Ninguna acción emite alertas, ordena evacuar, declara zonas seguras ni sugiere rutas
+# (CLAUDE.md §2.5 y §2.6).
+#
+# aplica_si: condiciones (todas deben cumplirse) para que la regla automática la proponga.
+#   lluvia_min_mm, pleamar_min_m, zonas_min (n.º de zonas en la lista), siempre.
+version: "2026-12-23"
+acciones:
+  - id: verificar_sumideros
+    texto: "Verificar y despejar sumideros y rejillas en las zonas listadas antes del inicio de la lluvia pronosticada."
+    destinatario: "equipo técnico de mantenimiento"
+    momento: "antes de la lluvia"
+    aplica_si: {lluvia_min_mm: 10}
+  - id: inspeccion_en_pleamar
+    texto: "Programar una inspección visual de las zonas listadas en la ventana de ±2 h alrededor de la pleamar prevista."
+    destinatario: "equipo técnico de inspección"
+    momento: "pleamar ± 2 h"
+    aplica_si: {pleamar_min_m: 4.0}
+  - id: consultar_equipos_bombeo
+    texto: "Consultar con la institución responsable la disponibilidad de equipos de bombeo para las zonas con más reportes previos."
+    destinatario: "coordinación institucional"
+    momento: "día previo"
+    aplica_si: {lluvia_min_mm: 20, pleamar_min_m: 4.0}
+  - id: revisar_canales
+    texto: "Inspeccionar canales y esteros cercanos a las zonas listadas para detectar obstrucciones (basura, sedimentos)."
+    destinatario: "equipo técnico de mantenimiento"
+    momento: "antes de la lluvia"
+    aplica_si: {lluvia_min_mm: 20}
+  - id: compartir_con_comites
+    texto: "Compartir con los comités comunitarios de riesgo de las zonas listadas el pronóstico oficial del INAMHI y la hora de la pleamar del INOCAR, citando la fuente y sin añadir alertas propias."
+    destinatario: "enlace comunitario"
+    momento: "día previo"
+    aplica_si: {lluvia_min_mm: 10}
+  - id: difundir_solo_oficial
+    texto: "Difundir únicamente avisos oficiales vigentes (INAMHI, SNGR, SEGURA EP), con fuente, fecha de emisión y vigencia."
+    destinatario: "comunicación"
+    momento: "durante el evento"
+    aplica_si: {siempre: true}
+  - id: registrar_resultado
+    texto: "Después del evento, registrar con fuente qué zonas de la lista se anegaron y cuáles no fueron verificadas, para mejorar la lista."
+    destinatario: "equipo del proyecto"
+    momento: "después del evento"
+    aplica_si: {siempre: true}
+  - id: confirmar_camaras
+    texto: "Pedir a la institución que opera las cámaras de monitoreo que priorice las zonas listadas durante la ventana de pleamar."
+    destinatario: "coordinación institucional"
+    momento: "pleamar ± 2 h"
+    aplica_si: {lluvia_min_mm: 20, zonas_min: 5}

@@ -29,6 +29,7 @@ from guayaquil_resiliente.esquemas import TipoUbicacion
 PRECISION_INTERSECCION_M = 50
 TOLERANCIA_CRUCE_M = 15  # vías que no se tocan por errores de digitalización
 DISTANCIA_MISMA_VIA_M = 60  # misma vía en dos fuentes (Municipio y OSM)
+ACERCAMIENTO_MAXIMO_M = 800  # vías que no se cruzan: proponer el punto donde más se acercan
 UMBRAL_DIFUSO = 88
 MAX_CANDIDATOS = 5
 
@@ -358,10 +359,15 @@ class Geocodificador:
         exacta = exacta_a and exacta_b
         puntos = self._cruces(vias_a, vias_b)
         if not puntos:
+            cercanos = self._acercamientos(vias_a, vias_b)
+            mensaje = f"Las vías «{a}» y «{b}» existen pero no se cruzan en el diccionario."
+            if cercanos:
+                mensaje += (
+                    f" Donde más se acercan hay {cercanos[0].puntaje:.0f} m: se propone ese "
+                    "punto solo como candidato (verifíquelo)."
+                )
             return ResultadoGeocodificacion(
-                texto,
-                EstadoGeocodificacion.DESCONOCIDO,
-                mensaje=f"Las vías «{a}» y «{b}» existen pero no se cruzan en el diccionario.",
+                texto, EstadoGeocodificacion.DESCONOCIDO, candidatos=cercanos, mensaje=mensaje
             )
 
         def candidato(va: Toponimo, vb: Toponimo, p: Point) -> Candidato:
@@ -397,6 +403,28 @@ class Geocodificador:
             [candidato(va, vb, p)],
             mensaje,
         )
+
+    @staticmethod
+    def _acercamientos(vias_a, vias_b, max_m: float = ACERCAMIENTO_MAXIMO_M) -> list[Candidato]:
+        """Si dos vías no se cruzan (nombres incompletos en OSM), punto donde más se acercan.
+
+        Solo como candidato para revisión humana; la precisión incluye la separación. El
+        `puntaje` guarda la separación en metros (menor es mejor).
+        """
+        from shapely.ops import nearest_points
+
+        pares = []
+        for va in vias_a:
+            for vb in vias_b:
+                d = va.geometria.distance(vb.geometria)
+                if d <= max_m:
+                    pa, pb = nearest_points(va.geometria, vb.geometria)
+                    medio = Point((pa.x + pb.x) / 2, (pa.y + pb.y) / 2)
+                    precision = int(math.ceil((d / 2 + PRECISION_INTERSECCION_M) / 50) * 50)
+                    nombre = f"Cerca del cruce de {va.nombre} y {vb.nombre} (separadas {d:.0f} m)"
+                    t = Toponimo(nombre, TipoUbicacion.INTERSECCION, medio, precision, va.fuente)
+                    pares.append(Candidato(t, round(d), medio, precision))
+        return sorted(pares, key=lambda c: c.puntaje)[:3]
 
     def _tramo_entre(self, texto: str, a: str, b: str, c: str) -> ResultadoGeocodificacion | None:
         """«A, entre B y C»: punto medio del tramo de A entre sus cruces con B y con C."""

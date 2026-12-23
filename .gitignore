@@ -1,6 +1,7 @@
 .venv/
 .env
 .env.*
+*.env
 !.env.example
 __pycache__/
 *.py[cod]
@@ -36,3 +37,6 @@ datos/borrador/
 # Datos generados del sitio (pueden incluir registros sin revisar o sin licencia de redistribución)
 sitio/datos/
 sitio/descargas/
+
+# Registros de la actualización automática
+datos/registros/

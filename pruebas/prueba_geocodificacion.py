@@ -193,3 +193,15 @@ def prueba_duplicado_entre_fuentes_no_es_ambiguo():
     ]
     r = Geocodificador(vias).geocodificar("Avenida Ficticia")
     assert r.estado is EstadoGeocodificacion.EXACTO
+
+
+def prueba_vias_que_no_se_cruzan_dan_candidato_pero_no_ubicacion():
+    vias = [
+        _via("Calle Ficticia Uno", [(620000, 9760000), (620000, 9761000)]),
+        _via("Calle Ficticia Dos", [(620100, 9761200), (621000, 9761200)]),  # termina a 224 m
+    ]
+    r = Geocodificador(vias).geocodificar("Calle Ficticia Uno y Calle Ficticia Dos")
+    assert r.estado is EstadoGeocodificacion.DESCONOCIDO
+    assert r.geometria is None  # nunca se aplica sola
+    assert len(r.candidatos) == 1 and "separadas 224 m" in r.candidatos[0].toponimo.nombre
+    assert r.candidatos[0].precision_m == 200  # 224/2 + 50 → 200

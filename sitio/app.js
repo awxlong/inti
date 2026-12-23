@@ -118,6 +118,7 @@
       lista.appendChild(el("li", {}, [
         el("strong", { texto: fechaLarga(r.fecha) }),
         r.hora ? ` ${r.hora}${r.resolucion === "hora_aproximada" ? " (aprox.)" : ""}` : " (solo fecha)",
+        r.fecha_incierta ? " (fecha incierta: la fuente se contradice)" : "",
         " ", etiqueta("registro histórico", "hist"),
         r.revisado ? null : [" ", etiqueta("sin revisar", "sinrev")],
         el("br"),
@@ -229,9 +230,17 @@
     contLl.replaceChildren();
     if (!ll.length) {
       contLl.appendChild(el("p", { clase: "meta", texto:
-        "Sin dato de lluvia para este día en los boletines archivados. Se completará con las series solicitadas al INAMHI." }));
+        "Sin dato de estaciones del INAMHI para este día en los boletines archivados." }));
     } else {
       contLl.appendChild(tablaLluvia(ll));
+    }
+    const sat = (D.lluvia.imerg_diaria || {})[fecha];
+    if (sat) {
+      contLl.appendChild(el("p", {}, [
+        etiqueta("estimación satelital ≈10 km", "pred"), " ",
+        sat.mm === null ? "sin dato completo" : `${num(sat.mm)} mm en el día UTC (19h00 del día anterior a 19h00, hora local), media de las celdas sobre Guayaquil — IMERG ${sat.producto}.`,
+      ]));
+      contLl.appendChild(el("p", { clase: "meta", texto: D.lluvia.imerg_etiqueta }));
     }
   }
 

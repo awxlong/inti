@@ -139,6 +139,31 @@ def construir_registro(boletin: Boletin, decision: Decision) -> EventoAnegacion:
     )
 
 
+def ruta_visible(ruta) -> str:
+    """Ruta relativa al proyecto: no muestra el nombre de usuario del equipo en capturas."""
+    from pathlib import Path
+
+    from guayaquil_resiliente.configuracion import RAIZ
+
+    try:
+        return Path(ruta).resolve().relative_to(RAIZ).as_posix()
+    except ValueError:
+        return Path(ruta).name
+
+
+def _estado_actualizacion(st) -> None:  # pragma: no cover - interfaz
+    from guayaquil_resiliente.aplicacion.actualizacion import leer_estado
+
+    estado = leer_estado()
+    if not estado:
+        st.sidebar.caption("Actualización automática: aún no se ha ejecutado.")
+        return
+    st.sidebar.caption(f"Última actualización automática: {estado['fin'][:16].replace('T', ' ')}")
+    for paso in estado.get("pasos", []):
+        if not paso["ok"]:
+            st.sidebar.error(f"{paso['nombre']}: {paso['mensaje']}")
+
+
 def modo_demostracion(ruta_toponimos: Path = RUTA_TOPONIMOS) -> bool:
     return not ruta_toponimos.exists()
 
@@ -174,15 +199,25 @@ def main() -> None:  # pragma: no cover - interfaz
     geo = geocodificador(str(ruta_top), demo)
     with Almacen(ruta_bd) as almacen:
         st.sidebar.metric("Registros en el inventario", almacen.contar())
-    st.sidebar.caption(f"Base: `{ruta_bd}`")
+    st.sidebar.caption(f"Base: `{ruta_visible(ruta_bd)}`")
     st.sidebar.caption(f"Diccionario: {len(geo.toponimos)} topónimos")
     st.sidebar.info(
         "Guarde solo hechos: lugar mencionado, hora de corte, institución, URL. No copie textos, "
         "fotos ni videos. No incluya nombres, teléfonos ni cuentas de particulares."
     )
-    seccion = st.sidebar.radio("Sección", ["Capturar boletín", "Revisar registros"])
-    if seccion == "Revisar registros":
-        pagina_revision(ruta_bd)
+    _estado_actualizacion(st)
+    seccion = st.sidebar.radio(
+        "Sección", ["Revisar pendientes", "Capturar boletín", "Plan de vigilancia (experimental)"]
+    )
+    if seccion.startswith("Plan de vigilancia"):
+        from guayaquil_resiliente.aplicacion import pagina_plan
+
+        pagina_plan.mostrar()
+        return
+    if seccion == "Revisar pendientes":
+        from guayaquil_resiliente.aplicacion import pagina_revision
+
+        pagina_revision.mostrar(ruta_bd)
         return
 
     st.subheader("1. Datos del boletín")
@@ -204,8 +239,26 @@ def main() -> None:  # pragma: no cover - interfaz
         [None, *CausaMencionada],
         format_func=lambda c: "— no la menciona —" if c is None else c.value,
     )
+    with st.expander("Opcional: pegar el texto del boletín y extraer los lugares con IA local"):
+        st.caption(
+            "Usa el modelo de lenguaje de esta computadora (no envía nada a terceros). Solo se "
+            "aceptan lugares que aparecen tal cual en el texto; revíselos igualmente."
+        )
+        texto_boletin = st.text_area("Texto del boletín", height=140, key="texto_boletin")
+        if st.button("Extraer lugares"):
+            from guayaquil_resiliente.inventario.extraccion_llm import extraer_lugares
+
+            with st.spinner("Leyendo el boletín…"):
+                ext = extraer_lugares(texto_boletin)
+            st.session_state["lugares_texto"] = "\n".join(ext.lugares)
+            metodo = "modelo local" if ext.metodo == "modelo_local" else "separación por líneas"
+            st.info(f"{len(ext.lugares)} lugares ({metodo}). {ext.nota or ''}")
+            if ext.descartados:
+                st.warning("Descartados por no aparecer en el texto: " + "; ".join(ext.descartados))
     texto = st.text_area(
-        "2. Lugares mencionados (uno por línea, tal como los escribe la fuente)", height=160
+        "2. Lugares mencionados (uno por línea, tal como los escribe la fuente)",
+        height=160,
+        key="lugares_texto",
     )
 
     if st.button("Geocodificar lugares", type="primary"):
@@ -299,75 +352,6 @@ def main() -> None:  # pragma: no cover - interfaz
             sin_revisar = sum(not r.revisado_por_persona for r in registros)
             st.success(f"Guardados {n} registros. Sin revisar (no publicables): {sin_revisar}.")
             st.session_state.pop("resultados", None)
-
-
-def pagina_revision(ruta_bd: Path) -> None:  # pragma: no cover - interfaz
-    """Revisión por lotes de registros importados («sin revisar»)."""
-    import pandas as pd
-    import streamlit as st
-
-    from guayaquil_resiliente.inventario.almacenamiento import Almacen
-
-    st.subheader("Revisión de registros importados")
-    st.caption(
-        "Marque solo lo que haya verificado contra la fuente (abra el enlace). Un registro "
-        "revisado con ubicación conocida pasa a ser publicable. La ubicación desconocida sigue "
-        "sin publicarse aunque esté revisada."
-    )
-    with Almacen(ruta_bd) as almacen:
-        pendientes = [r for r in almacen.leer() if not r.revisado_por_persona]
-    if not pendientes:
-        st.success("No hay registros pendientes de revisión.")
-        return
-    filas = []
-    for r in pendientes:
-        punto = a_web(r.geometria.representative_point()) if r.geometria is not None else None
-        filas.append(
-            {
-                "revisado": False,
-                "fecha": r.fecha_hora_corte.strftime("%Y-%m-%d %H:%M")
-                if r.resolucion_temporal != "dia"
-                else r.fecha_hora_corte.strftime("%Y-%m-%d"),
-                "resolución": r.resolucion_temporal.value,
-                "institución": r.institucion_informante,
-                "lugar (fuente)": r.toponimo_original,
-                "tipo": r.tipo_ubicacion.value if r.tipo_ubicacion else "desconocido",
-                "± m": r.precision_m,
-                "método": r.metodo_geocodificacion,
-                "fuente": r.url_fuente,
-                "latitud": punto.y if punto else None,
-                "longitud": punto.x if punto else None,
-                "id": r.id_registro,
-            }
-        )
-    df = pd.DataFrame(filas)
-    st.write(f"{len(df)} registros pendientes.")
-    editado = st.data_editor(
-        df,
-        hide_index=True,
-        use_container_width=True,
-        disabled=[c for c in df.columns if c != "revisado"],
-        column_config={
-            "fuente": st.column_config.LinkColumn("fuente"),
-            "id": None,
-            "latitud": None,
-            "longitud": None,
-        },
-    )
-    con_punto = editado.dropna(subset=["latitud"])
-    if not con_punto.empty:
-        st.map(
-            con_punto.assign(radio=con_punto["± m"].astype(float)),
-            latitude="latitud",
-            longitude="longitud",
-            size="radio",
-            color="#d6272880",
-        )
-    if st.button("Guardar revisión", type="primary"):
-        ids = editado.loc[editado["revisado"], "id"].tolist()
-        with Almacen(ruta_bd) as almacen:
-            n = almacen.marcar_revisados(ids)
-        st.success(f"{n} registros marcados como revisados.")
 
 
 if __name__ == "__main__":

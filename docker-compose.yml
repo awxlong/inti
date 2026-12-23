@@ -1,0 +1,36 @@
+# docker compose up --build
+#   herramienta interna: http://localhost:8501
+#   sitio estático:      http://localhost:8000
+# Credenciales (NASA Earthdata, etc.) en API.env, que no se sube a Git.
+services:
+  herramienta:
+    build: .
+    ports: ["127.0.0.1:8501:8501"]   # solo este equipo: la herramienta es interna
+    volumes:
+      - ./datos:/app/datos
+      - ./sitio:/app/sitio
+    env_file:
+      - path: API.env
+        required: false
+    environment:
+      # Modelo de lenguaje local en el equipo anfitrión (p. ej., llama-server en el puerto 8080).
+      GR_LLM_URL: http://host.docker.internal:8080/v1
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  actualizacion:
+    build: .
+    volumes:
+      - ./datos:/app/datos
+      - ./sitio:/app/sitio
+    env_file:
+      - path: API.env
+        required: false
+    # Cada 5 horas: INAMHI, INOCAR, SEGURA EP, importación, IMERG y sitio.
+    command: ["sh", "-c", "while true; do uv run --no-sync python scripts/actualizar_todo.py --sin-aviso; sleep 18000; done"]
+
+  sitio:
+    image: python:3.12-slim
+    working_dir: /sitio
+    volumes: ["./sitio:/sitio:ro"]
+    ports: ["127.0.0.1:8000:8000"]
+    command: ["python", "-m", "http.server", "8000"]

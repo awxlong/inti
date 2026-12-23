@@ -58,6 +58,15 @@ class ResolucionTemporal(StrEnum):
     DIA = "dia"  # solo se conoce la fecha; la hora guardada es 00:00 y no significa nada
 
 
+class MetodoRevision(StrEnum):
+    """Cómo aprobó una persona el registro (transparencia sobre la revisión humana)."""
+
+    INDIVIDUAL = "individual"  # la persona vio el registro y su ubicación uno a uno
+    # La persona aprobó en bloque registros que pasaron todas las verificaciones automáticas,
+    # tras inspeccionar una muestra y el mapa del bloque.
+    LOTE_VERIFICADO = "lote_tras_verificacion_automatica"
+
+
 PROFUNDIDAD_MAXIMA_CM = 300
 _TOLERANCIA_FUTURO = timedelta(hours=1)
 
@@ -110,6 +119,13 @@ class EventoAnegacion:
     resolucion_temporal: ResolucionTemporal = ResolucionTemporal.HORA
     licencia: str = "Hechos extraídos de fuente pública; ver url_fuente"
     calidad: str | None = None
+    metodo_revision: MetodoRevision | None = None
+    descartado: bool = False  # una persona decidió excluirlo (se conserva para trazabilidad)
+    # La propia fuente se contradice sobre la fecha: el lugar vale para el historial del punto,
+    # pero el registro no se une a la lluvia ni a la marea de un día concreto.
+    fecha_incierta: bool = False
+    motivo_descarte: str | None = None
+    huella_fuente: str | None = None  # resumen de los hechos de la fuente al importar
     id_registro: str = field(default_factory=lambda: str(uuid.uuid4()))
     fecha_ingesta: datetime = field(default_factory=ahora_local)
 
@@ -127,6 +143,8 @@ class EventoAnegacion:
             self.resolucion_temporal = _enum(
                 ResolucionTemporal, self.resolucion_temporal, "resolucion_temporal"
             )
+        if isinstance(self.metodo_revision, str):
+            self.metodo_revision = _enum(MetodoRevision, self.metodo_revision, "metodo_revision")
         if isinstance(self.causa_mencionada, str):
             self.causa_mencionada = _enum(
                 CausaMencionada, self.causa_mencionada, "causa_mencionada"
@@ -190,8 +208,10 @@ class EventoAnegacion:
                 )
         if not isinstance(self.revisado_por_persona, bool):
             raise ErrorValidacion("revisado_por_persona debe ser booleano.")
+        if self.descartado and not (self.motivo_descarte or "").strip():
+            raise ErrorValidacion("Un registro descartado necesita motivo_descarte.")
 
-        for nombre in ("toponimo_original", "notas"):
+        for nombre in ("toponimo_original", "notas", "motivo_descarte"):
             hallados = buscar_datos_personales(getattr(self, nombre))
             if hallados:
                 raise ErrorValidacion(
@@ -240,6 +260,8 @@ class EventoAnegacion:
 
     def motivos_no_publicable(self) -> list[str]:
         motivos = []
+        if self.descartado:
+            motivos.append(f"descartado: {self.motivo_descarte}")
         if not self.revisado_por_persona:
             motivos.append("no revisado por una persona")
         if not self.ubicacion_conocida:

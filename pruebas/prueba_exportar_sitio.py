@@ -44,3 +44,9 @@ def prueba_descarga_csv_en_wgs84_sin_notas(tmp_path, crear_evento):
     df = pd.read_csv(tmp_path / "descargas" / "inventario.csv")
     assert "notas" not in df.columns
     assert -81 < df.longitud.iloc[0] < -79 and -3 < df.latitud.iloc[0] < -1
+
+
+def prueba_descartados_nunca_se_exportan(tmp_path, crear_evento):
+    r = crear_evento(descartado=True, motivo_descarte="Duplicado de otro registro")
+    datos = exportar([r], borrador=True, carpeta=tmp_path)
+    assert datos["estadisticas"]["n_registros"] == 0

@@ -36,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     ultimo = cliente.ultimo_dia_disponible(hoy, args.hasta)
     print(f"Último día con predicción publicada: {ultimo}")
     hasta = min(args.hasta, ultimo) if ultimo else min(args.hasta, hoy)
+    extremos = []
     try:
         extremos = cliente.descargar_periodo(args.desde, hasta)
     except ErrorINOCAR as error:

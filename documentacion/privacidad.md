@@ -20,4 +20,15 @@
    `precision_m = 200`;
 3. no se importan los campos de usuario de edición de la capa.
 
+La depuración cubre las formas reales encontradas en la capa: «Mz.1045-Sl.1,4,16,18»,
+«MZ: 659 SL 9», «MZs. 1333 Y 1334», «S.12», «V1», «#45». Se comprobó sobre las 491 direcciones
+que no queda ninguna (cada forma tiene una prueba en `pruebas/prueba_revision.py`). Se conservan
+las referencias que no identifican una vivienda: «KM 22 VÍA A LA COSTA», «BLOQUE 21»,
+«A 5 CASAS DEL CUERPO DE BOMBEROS».
+
+La verificación automática marca para revisión humana los textos con tratamientos personales
+(«Sr.», «Sra.», «Familia Pérez») o con números sueltos. No marca «Sagrada Familia» ni nombres de
+calles que homenajean a personas (p. ej., «Sldo. …»): una calle con nombre propio no es un dato
+personal.
+
 Los datos crudos quedan en `datos/originales/` (ignorado por Git) y no se publican.
