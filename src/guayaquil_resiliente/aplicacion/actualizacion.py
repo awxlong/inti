@@ -94,6 +94,12 @@ def pasos_por_defecto(hoy=None) -> list[Paso]:
             "Revalida y reentrena el pronóstico experimental (informe en documentacion/).",
         ),
         Paso(
+            "contraste_mapas",
+            ["scripts/contrastar_mapas_oficiales.py"],
+            24 * 7,
+            "Compara los reportes con el mapa oficial de vulnerabilidad a la fecha de corte.",
+        ),
+        Paso(
             "sitio",
             ["scripts/exportar_sitio.py", "--borrador"],
             4,

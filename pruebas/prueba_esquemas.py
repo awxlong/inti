@@ -128,3 +128,26 @@ def prueba_resolucion_dia_exige_medianoche(crear_evento, ayer):
     assert r.resolucion_temporal is ResolucionTemporal.DIA
     with pytest.raises(ErrorValidacion, match="00:00"):
         crear_evento(fecha_hora_corte=medianoche.replace(hour=14), resolucion_temporal="dia")
+
+
+def prueba_capa_oficial_no_se_publica_sin_autorizacion(crear_evento):
+    # Error corregido: un registro revisado de la capa pública de SEGURA EP era «publicable».
+    r = crear_evento(tipo_fuente="capa_oficial_publica", revisado_por_persona=True)
+    motivos = r.motivos_no_publicable(autorizados=frozenset())
+    assert any("autoriza" in m for m in motivos)
+    assert r.motivos_no_publicable(autorizados=frozenset({"capa_oficial_publica"})) == []
+    assert crear_evento(tipo_fuente="prensa").motivos_no_publicable(frozenset()) == []
+
+
+def prueba_autorizaciones_exigen_documento(tmp_path):
+    from guayaquil_resiliente.configuracion import tipos_fuente_autorizados
+
+    ruta = tmp_path / "aut.yaml"
+    assert tipos_fuente_autorizados(ruta) == frozenset()  # sin archivo: ninguna
+    ruta.write_text(
+        "autorizaciones:\n"
+        "  - tipo_fuente: capa_oficial_publica\n    documento: ''\n"
+        "  - tipo_fuente: registro_oficial\n    documento: 'Oficio 123'\n",
+        "utf-8",
+    )
+    assert tipos_fuente_autorizados(ruta) == frozenset({"registro_oficial"})

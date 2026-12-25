@@ -72,10 +72,18 @@
 
   // ------------------------------------------------------------------ mapa
   const mapa = L.map("mapa-leaflet", { scrollWheelZoom: false }).setView([-2.17, -79.92], 12);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>',
-  }).addTo(mapa);
+  // Mapa base. tile.openstreetmap.org exige la cabecera Referer: desde un archivo local (file://)
+  // responde «Access blocked». Abierto como archivo se usan las teselas de Esri; servido por web
+  // (GitHub Pages, localhost), las de OpenStreetMap.
+  const ATRIB_OSM = '© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>';
+  if (location.protocol === "file:") {
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: "Teselas © Esri — Esri, HERE, Garmin, " + ATRIB_OSM,
+    }).addTo(mapa);
+  } else {
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: ATRIB_OSM }).addTo(mapa);
+  }
 
   const capaPuntos = L.layerGroup().addTo(mapa);
   const capaResaltado = L.layerGroup().addTo(mapa);

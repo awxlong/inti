@@ -1,0 +1,12 @@
+# Autorizaciones escritas para redistribuir datos en el sitio público y en las descargas
+# (CLAUDE.md §11). Sin una entrada aquí, los registros de capas oficiales públicas
+# (`capa_oficial_publica`, p. ej. la capa de eventos de SEGURA EP) y los entregados por LOTAIP
+# (`registro_oficial`) NO se publican, aunque una persona los haya revisado.
+#
+# Añada una entrada solo cuando tenga la autorización por escrito; `documento` es obligatorio.
+# Ejemplo (no activo):
+#   - tipo_fuente: capa_oficial_publica
+#     institucion: SEGURA EP
+#     documento: "Oficio SEGURA-EP-2027-XXX del 15-ene-2027"
+#     condiciones: "Atribución «SNGR / Sala Situacional GGRR - SEGURA EP»"
+autorizaciones: []

@@ -207,8 +207,19 @@ def main() -> None:  # pragma: no cover - interfaz
     )
     _estado_actualizacion(st)
     seccion = st.sidebar.radio(
-        "Sección", ["Revisar pendientes", "Capturar boletín", "Plan de vigilancia (experimental)"]
+        "Sección",
+        [
+            "Revisar pendientes",
+            "Capturar boletín",
+            "Plan de vigilancia (experimental)",
+            "Lo que el mapa estático no marca",
+        ],
     )
+    if seccion.startswith("Lo que el mapa"):
+        from guayaquil_resiliente.aplicacion import pagina_contraste
+
+        pagina_contraste.mostrar()
+        return
     if seccion.startswith("Plan de vigilancia"):
         from guayaquil_resiliente.aplicacion import pagina_plan
 
@@ -230,6 +241,7 @@ def main() -> None:  # pragma: no cover - interfaz
     tipo_fuente = c2.selectbox(
         "Tipo de fuente",
         list(TipoFuente),
+        index=list(TipoFuente).index(TipoFuente.BOLETIN_OFICIAL),  # lo habitual al transcribir
         format_func=lambda t: ETIQUETAS_FUENTE.get(t, t.value),
     )
     url = c3.text_input("Enlace a la fuente (URL)")

@@ -172,6 +172,35 @@ def _lluvia() -> dict:
     return salida
 
 
+# En modo publicado solo sale un extracto mínimo de datos de terceros sin autorización de
+# redistribución (CLAUDE.md §11 y §14): la marea de los días con eventos publicados y de las
+# próximas semanas, y la lluvia satelital de la NASA (datos abiertos). Las series del INAMHI y la
+# tabla completa del INOCAR quedan solo en el modo borrador local.
+CLAVES_LLUVIA_SOLO_LOCAL = ("diaria", "mensual_boletin", "mensual_historica")
+
+
+def recortar_para_publicar(datos: dict, incluidos: list[EventoAnegacion], hoy: date) -> dict:
+    dias = {hoy + timedelta(days=k) for k in range(DIAS_CALENDARIO + 1)}
+    for r in incluidos:
+        d = r.fecha_hora_corte.date()
+        dias |= {d - timedelta(days=1), d, d + timedelta(days=1)}
+    texto = {str(d) for d in dias}
+    m = datos["mareas"]
+    if m.get("disponible"):
+        m["diario"] = [x for x in m["diario"] if x["fecha"] in texto]
+        m["extremos"] = [x for x in m["extremos"] if x["t"][:10] in texto]
+        m["recorte"] = (
+            "Extracto: solo los días con eventos publicados y las próximas semanas. La tabla "
+            "completa está en https://www.inocar.mil.ec/mareas/"
+        )
+    for k in CLAVES_LLUVIA_SOLO_LOCAL:
+        datos["lluvia"].pop(k, None)
+    datos["lluvia"]["omitido"] = (
+        "Las series del INAMHI no se publican hasta conocer sus condiciones de reutilización."
+    )
+    return datos
+
+
 def construir_datos(
     registros: list[EventoAnegacion], borrador: bool, hoy: date | None = None
 ) -> dict:
@@ -201,7 +230,7 @@ def construir_datos(
     for r in incluidos:
         k = str(r.fecha_hora_corte.year)
         por_anio[k] = por_anio.get(k, 0) + 1
-    return {
+    datos = {
         "version": __version__,
         "generado": datetime.now(ZONA_HORARIA).isoformat(timespec="minutes"),
         "modo": "borrador" if borrador else "publicado",
@@ -226,6 +255,7 @@ def construir_datos(
             for k in CAPAS_EN_VIVO
         ],
     }
+    return datos if borrador else recortar_para_publicar(datos, incluidos, hoy)
 
 
 def escribir_descargas(registros: list[EventoAnegacion], carpeta: Path) -> dict:

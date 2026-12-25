@@ -199,7 +199,7 @@ def _modelo():
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
 
-    return make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000))
+    return make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
 
 
 def _ajustar(tabla: pd.DataFrame, variables: list[str]):

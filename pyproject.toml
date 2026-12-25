@@ -59,3 +59,4 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 [tool.ruff.lint.per-file-ignores]
 # Tabla Markdown del informe: una línea larga dentro de la plantilla.
 "scripts/entrenar_pronostico.py" = ["E501"]
+"scripts/contrastar_mapas_oficiales.py" = ["E501"]

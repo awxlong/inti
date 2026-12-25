@@ -4,7 +4,8 @@ Principios que se hacen cumplir aquí:
 - Toda marca de tiempo lleva zona horaria; se normaliza a America/Guayaquil.
 - Los datos faltantes son `None`, nunca `0`.
 - La geometría está en EPSG:32717 y dentro del cantón.
-- Un registro solo es publicable si una persona lo revisó y tiene fuente y precisión.
+- Un registro solo es publicable si una persona lo revisó, tiene ubicación y su fuente permite
+  redistribuirlo (las capas y registros oficiales exigen autorización escrita, CLAUDE.md §11).
 - Ningún campo de texto libre puede contener datos personales evidentes.
 """
 
@@ -50,6 +51,13 @@ class TipoFuente(StrEnum):
     CAPA_OFICIAL_PUBLICA = "capa_oficial_publica"  # capa GIS publicada por la institución
 
 
+# Fuentes cuyos datos no se redistribuyen sin autorización escrita (CLAUDE.md §11): las capas
+# públicas no declaran licencia y los registros entregados por LOTAIP traen sus propias condiciones.
+TIPOS_FUENTE_CON_AUTORIZACION = frozenset(
+    {TipoFuente.CAPA_OFICIAL_PUBLICA.value, TipoFuente.REGISTRO_OFICIAL.value}
+)
+
+
 class ResolucionTemporal(StrEnum):
     """Qué tan exacta es `fecha_hora_corte`."""
 
@@ -65,6 +73,8 @@ class MetodoRevision(StrEnum):
     # La persona aprobó en bloque registros que pasaron todas las verificaciones automáticas,
     # tras inspeccionar una muestra y el mapa del bloque.
     LOTE_VERIFICADO = "lote_tras_verificacion_automatica"
+    # La persona vio juntos, en mapa y tabla, todos los registros pendientes de un mismo lugar.
+    POR_LUGAR = "por_lugar"
 
 
 PROFUNDIDAD_MAXIMA_CM = 300
@@ -258,7 +268,12 @@ class EventoAnegacion:
     def ubicacion_conocida(self) -> bool:
         return self.geometria is not None
 
-    def motivos_no_publicable(self) -> list[str]:
+    def motivos_no_publicable(self, autorizados: frozenset[str] | None = None) -> list[str]:
+        """Motivos por los que el registro no puede publicarse.
+
+        `autorizados`: tipos de fuente con autorización de redistribución (por defecto, los de
+        `datos/referencia/autorizaciones_redistribucion.yaml`).
+        """
         motivos = []
         if self.descartado:
             motivos.append(f"descartado: {self.motivo_descarte}")
@@ -266,6 +281,17 @@ class EventoAnegacion:
             motivos.append("no revisado por una persona")
         if not self.ubicacion_conocida:
             motivos.append("ubicación desconocida")
+        tipo = str(self.tipo_fuente)
+        if tipo in TIPOS_FUENTE_CON_AUTORIZACION:
+            if autorizados is None:
+                from guayaquil_resiliente.configuracion import tipos_fuente_autorizados
+
+                autorizados = tipos_fuente_autorizados()
+            if tipo not in autorizados:
+                motivos.append(
+                    "la fuente no autoriza redistribuir (falta autorización escrita, "
+                    "ver datos/referencia/autorizaciones_redistribucion.yaml)"
+                )
         return motivos
 
     @property

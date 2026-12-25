@@ -123,6 +123,30 @@ certeza.
 - **Presentación:** orden relativo y frecuencia observada «a de b días» con intervalo de Wilson.
   Las probabilidades no se muestran (§2.1).
 
+## Contraste con los mapas oficiales de vulnerabilidad
+
+`scripts/contrastar_mapas_oficiales.py` (`analisis/contraste_mapas.py`) responde si hay lugares
+con reportes fechados que las capas públicas de SEGURA EP no marcan: vías inundables, señalética
+de amenaza, sitios vulnerables por marea alta y puntos vulnerables por basura.
+
+- **Mapa a la fecha de corte.** Las predicciones posteriores al corte se comparan con el mapa
+  como estaba al final del año de corte:
+  - las vías inundables traen su año (con varios años, se toma el primero);
+  - la capa de basura es de 2025;
+  - la señalética y los sitios de marea alta no tienen fecha y se suponen ya existentes. Es el
+    supuesto prudente.
+- **Fuera del mapa**: todos los registros de la zona de 1 km quedan a más de su precisión + 500 m
+  de cualquier marca. Solo se juzgan zonas cuyo centro está dentro de la envolvente convexa de
+  las marcas vigentes. Fuera de ella, por ejemplo en las parroquias rurales, el mapa no dice nada.
+- **Validación**: se usa el mismo modelo completo y el mismo corte que en el pronóstico. La
+  exhaustividad@10 se calcula por separado para los reportes fuera y dentro del mapa, con
+  intervalos de Wilson.
+- **Límites**:
+  - los reportes vienen de la propia capa de eventos de SEGURA EP, así que el contraste mide que
+    el mapa estático y el registro fechado no están unidos, no que SEGURA EP desconozca el lugar;
+  - del mapa solo se conoce el año de cada tramo;
+  - no hay archivo de lo que mostraron Amaru o Flood Hub, así que no se comparan.
+
 ## Pendiente
 
 Revisión humana del inventario importado, lluvia por evento (INAMHI horaria o IMERG), umbrales y

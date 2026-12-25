@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import random
 import re
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -207,6 +208,87 @@ def descartar_caso(almacen: Almacen, caso: Caso, motivo: str) -> int:
     return len(caso.registros)
 
 
+PREFIJO_ZONA = "zona:"
+PREFIJO_FUENTE = "fuente:"
+# Lo único que hoy puede salir en el sitio público (CLAUDE.md §11): hechos de notas de prensa.
+BUSQUEDA_PUBLICABLES = PREFIJO_FUENTE + "prensa"
+
+
+def casos_destacados(ruta: Path | None = None, n: int = 3) -> dict[str, str]:
+    """{etiqueta: «zona:<id>»} de los casos del contraste con el mapa oficial (los citados en el
+    README y en el video). Vacío si aún no se ha generado el contraste."""
+    import json
+
+    from guayaquil_resiliente.analisis.contraste_mapas import RUTA_CONTRASTE
+
+    ruta = ruta or RUTA_CONTRASTE
+    if not ruta.exists():
+        return {}
+    casos = json.loads(ruta.read_text("utf-8")).get("fuera_de_muestra", {}).get("casos", [])
+    return {f"{c['nombre'].title()} (zona de 1 km)": PREFIJO_ZONA + c["zona"] for c in casos[:n]}
+
+
+def zona_de(r: EventoAnegacion) -> str | None:
+    """Zona de 1 km del pronóstico y del contraste (misma fórmula)."""
+    from guayaquil_resiliente.analisis.pronostico import TAMANO_ZONA_M
+
+    if r.geometria is None:
+        return None
+    p = r.geometria.representative_point()
+    return f"{int(p.x // TAMANO_ZONA_M)}_{int(p.y // TAMANO_ZONA_M)}"
+
+
+def sin_tildes(texto: str) -> str:
+    descompuesto = unicodedata.normalize("NFD", texto or "")
+    return "".join(c for c in descompuesto if unicodedata.category(c) != "Mn").upper()
+
+
+@dataclass
+class ResultadoLugar:
+    verificados: list[EventoAnegacion]  # pasaron todas las verificaciones: se aprueban aquí
+    dudosos: list[tuple[EventoAnegacion, list[str]]]  # con sus motivos
+    casos: list[Caso] = field(default_factory=list)  # los casos dudosos, para decidirlos aquí
+
+    @property
+    def total(self) -> int:
+        return len(self.verificados) + len(self.dudosos)
+
+
+def buscar_por_lugar(p: Pendientes, texto: str) -> ResultadoLugar:
+    """Registros pendientes cuyo topónimo contiene `texto` (sin distinguir tildes ni mayúsculas)
+    o, si `texto` es «zona:<id>», los de esa zona de 1 km. Ordenados por fecha."""
+    texto = (texto or "").strip()
+    if texto.startswith(PREFIJO_FUENTE):
+        tipo = texto[len(PREFIJO_FUENTE) :]
+
+        def coincide(r: EventoAnegacion) -> bool:
+            return str(r.tipo_fuente) == tipo
+    elif texto.startswith(PREFIJO_ZONA):
+        zona = texto[len(PREFIJO_ZONA) :]
+
+        def coincide(r: EventoAnegacion) -> bool:
+            return zona_de(r) == zona
+    else:
+        clave = sin_tildes(texto)
+        if len(clave) < 3:
+            return ResultadoLugar([], [])
+
+        def coincide(r: EventoAnegacion) -> bool:
+            return clave in sin_tildes(r.toponimo_original)
+
+    verificados = sorted((r for r in p.lote if coincide(r)), key=lambda r: r.fecha_hora_corte)
+    dudosos = sorted(
+        ((r, c.motivos) for c in p.casos for r in c.registros if coincide(r)),
+        key=lambda par: par[0].fecha_hora_corte,
+    )
+    casos = [c for c in p.casos if any(coincide(r) for r in c.registros)]
+    return ResultadoLugar(verificados, dudosos, casos)
+
+
+def aprobar_por_lugar(almacen: Almacen, registros: list[EventoAnegacion]) -> int:
+    return almacen.marcar_revisados([r.id_registro for r in registros], MetodoRevision.POR_LUGAR)
+
+
 def aprobar_lote(almacen: Almacen, ids: list[str]) -> int:
     return almacen.marcar_revisados(ids, MetodoRevision.LOTE_VERIFICADO)
 
@@ -258,13 +340,16 @@ def mostrar(ruta_bd: Path) -> None:  # pragma: no cover - interfaz (probada con 
         st.success("No hay nada pendiente. ¡Gracias!")
         return
 
-    t1, t2, t3 = st.tabs(
+    t0, t1, t2, t3 = st.tabs(
         [
+            "Por lugar",
             f"1 · Aprobar en bloque ({len(p.lote)})",
             f"2 · Uno a uno ({len(p.casos)})",
             f"3 · Lluvia ({len(lluvia)})",
         ]
     )
+    with t0:
+        _pestana_lugar(st, pd, ruta_bd, p)
     with t1:
         _pestana_lote(st, pd, ruta_bd, p.lote, evaluaciones)
     with t2:
@@ -273,6 +358,78 @@ def mostrar(ruta_bd: Path) -> None:  # pragma: no cover - interfaz (probada con 
         from guayaquil_resiliente.aplicacion.pagina_lluvia import mostrar as mostrar_lluvia
 
         mostrar_lluvia(lluvia)
+
+
+def _pestana_lugar(st, pd, ruta_bd, p: Pendientes) -> None:  # pragma: no cover
+    st.markdown("Revise juntos todos los registros pendientes de un lugar.")
+    destacados = casos_destacados()
+    if destacados:
+        st.markdown("**Empiece por los casos citados en el README y en el video:**")
+        for col, (nombre, clave) in zip(
+            st.columns(len(destacados)), destacados.items(), strict=True
+        ):
+            if col.button(nombre):
+                st.session_state["buscar_lugar"] = clave
+    if st.button("📰 Lo que sí puede salir en el sitio público (notas de prensa)"):
+        st.session_state["buscar_lugar"] = BUSQUEDA_PUBLICABLES
+    texto = st.text_input(
+        "El lugar contiene (sin importar tildes ni mayúsculas), o «zona:<id>»", key="buscar_lugar",
+        placeholder="p. ej., COLIBRI, MONTE SINAI, AV. DEL BOMBERO",
+    )  # fmt: skip
+    res = buscar_por_lugar(p, texto)
+    if not texto:
+        return
+    if not res.total:
+        st.info("No hay registros pendientes con ese lugar (puede que ya estén revisados).")
+        return
+    todos = res.verificados + [r for r, _ in res.dudosos]
+    puntos = [
+        dict(zip(("latitud", "longitud"), _punto_web(r.geometria), strict=True))
+        for r in todos
+        if r.geometria is not None
+    ]
+    if puntos:
+        st.map(pd.DataFrame(puntos), latitude="latitud", longitude="longitud", size=80, zoom=13)
+    filas = [
+        {"fecha": describir_fecha(r), "lugar": r.toponimo_original, "± m": r.precision_m,
+         "verificación": "pasó todas", "institución": r.institucion_informante,
+         "fuente": r.url_fuente}
+        for r in res.verificados
+    ] + [
+        {"fecha": describir_fecha(r), "lugar": r.toponimo_original, "± m": r.precision_m,
+         "verificación": "DUDA: " + "; ".join(m), "institución": r.institucion_informante,
+         "fuente": r.url_fuente}
+        for r, m in res.dudosos
+    ]  # fmt: skip
+    st.dataframe(
+        pd.DataFrame(filas), hide_index=True, width="stretch",
+        column_config={"fuente": st.column_config.LinkColumn("fuente", display_text="abrir")},
+    )  # fmt: skip
+    if any(r.tipo_fuente == "capa_oficial_publica" for r in todos):
+        st.info(
+            "Estos registros vienen de la capa pública de SEGURA EP. Al aprobarlos quedan "
+            "revisados (sirven para citar el caso y para el análisis), pero **no saldrán en el "
+            "sitio público** hasta registrar la autorización escrita de SEGURA EP en "
+            "`datos/referencia/autorizaciones_redistribucion.yaml`."
+        )
+    if res.verificados:
+        ok = st.checkbox(
+            f"Revisé en el mapa y en la tabla los {len(res.verificados)} registros verificados "
+            "de este lugar (abrí al menos un enlace)."
+        )
+        etiqueta = f"✅ Aprobar {len(res.verificados)} registros"
+        if st.button(etiqueta, type="primary", disabled=not ok):
+            with Almacen(ruta_bd) as almacen:
+                n = aprobar_por_lugar(almacen, res.verificados)
+            st.success(f"Aprobados {n} registros.")
+            st.rerun()
+    if res.casos:
+        st.divider()
+        st.markdown(
+            f"**{len(res.casos)} caso(s) de este lugar con una duda.** Decídalos aquí, uno tras "
+            "otro (también aparecen en «2 · Uno a uno»):"
+        )
+        _pestana_casos(st, pd, ruta_bd, res.casos, prefijo="lugar_")
 
 
 def _pestana_lote(st, pd, ruta_bd, lote, evaluaciones) -> None:  # pragma: no cover
@@ -325,11 +482,11 @@ def _pestana_lote(st, pd, ruta_bd, lote, evaluaciones) -> None:  # pragma: no co
         st.rerun()
 
 
-def _pestana_casos(st, pd, ruta_bd, casos) -> None:  # pragma: no cover
+def _pestana_casos(st, pd, ruta_bd, casos, prefijo: str = "") -> None:  # pragma: no cover
     if not casos:
         st.success("No hay casos pendientes.")
         return
-    saltados = st.session_state.setdefault("saltados", [])
+    saltados = st.session_state.setdefault(prefijo + "saltados", [])
     orden = [c for c in casos if c.clave not in saltados] + [
         c for c in casos if c.clave in saltados
     ]
@@ -390,18 +547,20 @@ def _pestana_casos(st, pd, ruta_bd, casos) -> None:  # pragma: no cover
         opciones,
         index=sugerida,
         format_func=lambda o: o["etiqueta"],
-        key=f"op_{caso.clave}",
+        key=f"{prefijo}op_{caso.clave}",
     )
     manual = None
     if elegida["clave"] == "manual":
         a, b, c = st.columns([3, 1, 1])
         texto = a.text_input(
             "Coordenadas «latitud, longitud»",
-            key=f"co_{caso.clave}",
+            key=f"{prefijo}co_{caso.clave}",
             help="En Google Maps: clic derecho sobre el lugar → copiar las cifras.",
         )
-        prec = b.number_input("Precisión (m)", 10, 5000, 100, 10, key=f"pr_{caso.clave}")
-        tipo = c.selectbox("Tipo", ["interseccion", "tramo_via", "sector"], key=f"ti_{caso.clave}")
+        prec = b.number_input("Precisión (m)", 10, 5000, 100, 10, key=f"{prefijo}pr_{caso.clave}")
+        tipo = c.selectbox(
+            "Tipo", ["interseccion", "tramo_via", "sector"], key=f"{prefijo}ti_{caso.clave}"
+        )
         if texto:
             try:
                 manual = ubicacion_desde_texto(texto, int(prec), tipo)
@@ -422,7 +581,7 @@ def _pestana_casos(st, pd, ruta_bd, casos) -> None:  # pragma: no cover
                 "Aprobar el lugar y marcar la fecha como incierta (recomendado)",
                 "Aprobar con la fecha del campo FECHA (solo si la verificó en otra fuente)",
             ],
-            key=f"fe_{caso.clave}",
+            key=f"{prefijo}fe_{caso.clave}",
             label_visibility="collapsed",
         ).startswith("Aprobar el lugar")
 
@@ -430,19 +589,22 @@ def _pestana_casos(st, pd, ruta_bd, casos) -> None:  # pragma: no cover
     if b1.button(
         "✅ Aprobar",
         type="primary",
-        key=f"ap_{caso.clave}",
+        key=f"{prefijo}ap_{caso.clave}",
         disabled=elegida["clave"] == "manual" and manual is None,
     ):
         with Almacen(ruta_bd) as almacen:
             aprobar_caso(almacen, caso, elegida, manual, fecha_incierta)
         st.rerun()
     motivo = b2.selectbox(
-        "Motivo de descarte", MOTIVOS_DESCARTE, key=f"md_{caso.clave}", label_visibility="collapsed"
+        "Motivo de descarte",
+        MOTIVOS_DESCARTE,
+        key=f"{prefijo}md_{caso.clave}",
+        label_visibility="collapsed",
     )
-    if b2.button("🗑️ Descartar", key=f"de_{caso.clave}"):
+    if b2.button("🗑️ Descartar", key=f"{prefijo}de_{caso.clave}"):
         with Almacen(ruta_bd) as almacen:
             descartar_caso(almacen, caso, motivo)
         st.rerun()
-    if b3.button("⏭️ Saltar por ahora", key=f"sa_{caso.clave}"):
+    if b3.button("⏭️ Saltar por ahora", key=f"{prefijo}sa_{caso.clave}"):
         saltados.append(caso.clave)
         st.rerun()

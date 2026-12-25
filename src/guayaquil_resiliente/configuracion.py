@@ -16,6 +16,7 @@ REFERENCIA = DATOS / "referencia"
 RUTA_TOPONIMOS = REFERENCIA / "toponimos.yaml"
 RUTA_TOPONIMOS_OSM = REFERENCIA / "toponimos_osm.parquet"
 RUTA_ALIAS = REFERENCIA / "alias_toponimos.yaml"
+RUTA_AUTORIZACIONES = REFERENCIA / "autorizaciones_redistribucion.yaml"
 RUTA_INVENTARIO = Path(os.environ.get("GR_RUTA_INVENTARIO") or (PROCESADOS / "inventario.duckdb"))
 
 ZONA_HORARIA = ZoneInfo("America/Guayaquil")
@@ -35,3 +36,21 @@ URL_GEOPORTAL = (
 USER_AGENT = f"GuayaquilResiliente/{__version__} (proyecto civico de codigo abierto)"
 TIEMPO_ESPERA_S = 30
 REINTENTOS_MAXIMOS = 3
+
+
+def tipos_fuente_autorizados(ruta: Path | None = None) -> frozenset[str]:
+    """Tipos de fuente con autorización escrita para redistribuir (CLAUDE.md §11).
+
+    Solo cuentan las entradas con `tipo_fuente` y `documento` (referencia a la autorización).
+    """
+    import yaml
+
+    ruta = ruta or RUTA_AUTORIZACIONES
+    if not ruta.exists():
+        return frozenset()
+    entradas = (yaml.safe_load(ruta.read_text("utf-8")) or {}).get("autorizaciones") or []
+    return frozenset(
+        str(e["tipo_fuente"])
+        for e in entradas
+        if isinstance(e, dict) and e.get("tipo_fuente") and str(e.get("documento") or "").strip()
+    )

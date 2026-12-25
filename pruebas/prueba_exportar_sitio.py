@@ -50,3 +50,32 @@ def prueba_descartados_nunca_se_exportan(tmp_path, crear_evento):
     r = crear_evento(descartado=True, motivo_descarte="Duplicado de otro registro")
     datos = exportar([r], borrador=True, carpeta=tmp_path)
     assert datos["estadisticas"]["n_registros"] == 0
+
+
+def prueba_publicado_recorta_datos_de_terceros(crear_evento):
+    # Error corregido: el modo publicado incluía la tabla completa del INOCAR y las series del
+    # INAMHI, que no tienen autorización de redistribución (CLAUDE.md §11).
+    from datetime import date
+
+    from guayaquil_resiliente.aplicacion.exportar_sitio import recortar_para_publicar
+
+    r = crear_evento(tipo_fuente="prensa")
+    dia = r.fecha_hora_corte.date()
+    hoy = date(2026, 12, 25)
+    datos = {
+        "mareas": {
+            "disponible": True,
+            "diario": [{"fecha": "2015-01-01"}, {"fecha": str(dia)}, {"fecha": "2026-12-26"}],
+            "extremos": [{"t": "2015-01-01T03:00-05:00"}, {"t": f"{dia}T10:00-05:00"}],
+        },
+        "lluvia": {
+            "diaria": [1],
+            "mensual_boletin": [1],
+            "mensual_historica": {},
+            "imerg_diaria": {},
+        },
+    }
+    d = recortar_para_publicar(datos, [r], hoy)
+    assert [x["fecha"] for x in d["mareas"]["diario"]] == [str(dia), "2026-12-26"]
+    assert [x["t"][:10] for x in d["mareas"]["extremos"]] == [str(dia)]
+    assert set(d["lluvia"]) == {"imerg_diaria", "omitido"}  # sin series del INAMHI
