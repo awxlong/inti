@@ -1,0 +1,42 @@
+# Al subir una etiqueta vX.Y.Z: prueba en Linux y Windows y crea un BORRADOR de versión con el
+# paquete de la herramienta. El sitio portátil necesita datos locales: se construye con
+# `uv run python scripts/construir_paquetes.py --solo-sitio` y se adjunta a mano al borrador.
+name: version
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  pruebas:
+    strategy:
+      matrix:
+        sistema: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.sistema }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run pytest
+
+  paquete:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Construir el paquete de la herramienta
+        run: uv run python scripts/construir_paquetes.py --solo-herramienta --ref "${GITHUB_REF_NAME}"
+      - name: Crear el borrador de la versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --draft --verify-tag \
+            --title "Inti ${GITHUB_REF_NAME} (experimental)" \
+            --notes-file paquete/NOTAS_VERSION.md

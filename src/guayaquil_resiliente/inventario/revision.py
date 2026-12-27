@@ -140,11 +140,10 @@ def evaluar_eventos_segura(
 
     `ids_por_objeto`: OBJECTID → id_registro del inventario (solo se evalúan esos).
     """
-    entidades = [
-        e
-        for e in leer_original(Path(ruta_original))
-        if e["atributos"].get("OBJECTID") in ids_por_objeto and e["geometria"]
-    ]
+    todas = [e for e in leer_original(Path(ruta_original)) if e["geometria"]]
+    entidades = [e for e in todas if e["atributos"].get("OBJECTID") in ids_por_objeto]
+    # Todas las filas de la capa, también las ya revisadas, para detectar LAT/LON copiados.
+    geometrias = [(e["atributos"].get("OBJECTID"), e["geometria"]) for e in todas]
 
     # Coordenadas repetidas con direcciones distintas: posible ubicación por defecto.
     por_coordenada: dict[tuple, set] = defaultdict(set)
@@ -206,6 +205,18 @@ def evaluar_eventos_segura(
             ev.sugerencia = _sugerir_entre_coordenadas(
                 g, otro, parroquias.get(parroquia) or medianas.get(parroquia), parroquia
             )
+            if ev.sugerencia.get("opcion") is None:
+                copia = latlon_copiado_de_otra_fila(otro, a["OBJECTID"], geometrias)
+                if copia is not None:
+                    ev.sugerencia = {
+                        "opcion": "actual",
+                        "razon": (
+                            f"LAT/LON coincide (a {copia[1]:.0f} m) con la geometría de otra fila "
+                            f"de la capa (OBJECTID {copia[0]}): parece copiado de ella. En esta "
+                            "capa la geometría coincide siempre con X/Y y con otras filas del "
+                            "mismo lugar."
+                        ),
+                    }
             ev.alternativas.append(
                 alternativa(
                     "Según los campos LATITUD/LONGITUD de la fuente (generalizado a 200 m)",
@@ -275,6 +286,27 @@ def evaluar_eventos_segura(
         verificar_privacidad(ev, [direccion])
         evaluaciones.append(ev)
     return evaluaciones
+
+
+COPIA_DE_OTRA_FILA_M = 150
+
+
+def latlon_copiado_de_otra_fila(
+    latlon: BaseGeometry, objectid, geometrias: list[tuple], umbral_m: float = COPIA_DE_OTRA_FILA_M
+) -> tuple | None:
+    """(OBJECTID, distancia) de otra fila cuya geometría coincide con este LAT/LON, o None.
+
+    En la capa de eventos de SEGURA EP, la mayoría de los LAT/LON discordantes repiten la
+    geometría de otro registro (error de copiar y pegar), según la revisión de dic-2026.
+    """
+    mejor = None
+    for oid, geom in geometrias:
+        if oid == objectid:
+            continue
+        d = geom.distance(latlon)
+        if d <= umbral_m and (mejor is None or d < mejor[1]):
+            mejor = (oid, d)
+    return mejor
 
 
 def _sugerir_entre_coordenadas(geom, latlon, referencia, parroquia: str) -> dict:

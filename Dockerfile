@@ -1,4 +1,4 @@
-# Guayaquil Resiliente: herramienta interna de revisión, captura y plan de vigilancia.
+# Inti: herramienta interna de revisión, captura y plan de vigilancia.
 # Funciona igual en Windows 10/11 (Docker Desktop con WSL 2), macOS y Linux.
 #
 #   docker compose up --build        → http://localhost:8501 (herramienta) y :8000 (sitio)

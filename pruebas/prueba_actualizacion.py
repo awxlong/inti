@@ -67,3 +67,15 @@ def prueba_programador_windows_y_cron():
     assert c[c.index("/RI") + 1] == "300"  # cada 5 h → 09:30, 14:30, 19:30
     assert "actualizar_todo.py" in c[c.index("/TR") + 1]
     assert m.linea_cron("/usr/bin/uv").startswith("30 9,14,19 * * *")
+
+
+def prueba_aviso_de_planes_sin_resultado():
+    t = texto_notificacion({"pendientes": {"planes": 2}, "pasos": []})
+    assert t == "2 planes de vigilancia esperan su resultado"
+
+
+def prueba_ciclo_semanal_en_pasos():
+    from guayaquil_resiliente.aplicacion.actualizacion import pasos_por_defecto
+
+    paso = next(p for p in pasos_por_defecto() if p.nombre == "plan_semanal")
+    assert paso.cada_horas == 24 * 7 and paso.argumentos == ["scripts/ciclo_semanal_plan.py"]

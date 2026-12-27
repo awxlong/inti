@@ -1,4 +1,4 @@
-/* Guayaquil Resiliente — sitio estático. Todo texto de las fuentes se inserta con textContent. */
+/* Inti — sitio estático. Todo texto de las fuentes se inserta con textContent. */
 (function () {
   "use strict";
 

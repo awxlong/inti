@@ -33,7 +33,7 @@ URL_GEOPORTAL = (
 )
 
 # Identificable, sin datos personales (CLAUDE.md §12.4).
-USER_AGENT = f"GuayaquilResiliente/{__version__} (proyecto civico de codigo abierto)"
+USER_AGENT = f"Inti-Guayaquil/{__version__} (proyecto civico de codigo abierto)"
 TIEMPO_ESPERA_S = 30
 REINTENTOS_MAXIMOS = 3
 

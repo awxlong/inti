@@ -1,0 +1,23 @@
+INTI: sitio portátil (versión experimental)
+==========================================
+
+Herramienta experimental de apoyo comunitario. No es una alerta oficial ni garantiza
+que una calle esté transitable. En emergencias llame al 911.
+
+CÓMO ABRIRLO
+  1. Descomprima el archivo (clic derecho → «Extraer todo»).
+  2. Doble clic en index.html. No hace falta instalar nada ni estar conectado, salvo para
+     el mapa de fondo y las capas en vivo.
+
+PÁGINAS
+  index.html  ... mapa de anegaciones reportadas, vista por evento y pleamares próximas
+  plan.html   ... recomendaciones EXPERIMENTALES (borrador por reglas; si tiene un modelo
+                  de lenguaje local en http://127.0.0.1:8080, también un borrador del modelo)
+  metodo.html ... fuentes, licencias, sesgos y cómo funcionan las recomendaciones
+
+QUÉ CONTIENE
+  Solo registros revisados por una persona y de fuentes que permiten redistribuirlos. Es
+  una foto de los datos en la fecha de la versión: la versión en línea se actualiza más
+  seguido. «No reportado» no significa «no anegado».
+
+  Navegadores: Chrome, Edge, Firefox o Safari recientes. Internet Explorer no funciona.

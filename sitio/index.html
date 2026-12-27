@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Guayaquil Resiliente — anegaciones reportadas, lluvia y marea</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <title>Inti — anegaciones reportadas en Guayaquil, lluvia y marea</title>
   <meta name="description" content="Inventario abierto y fechado de anegaciones reportadas en Guayaquil, con mareas y lluvia. Herramienta experimental, no oficial.">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -15,18 +17,25 @@
     No es una alerta oficial ni garantiza que una calle esté transitable.
     En emergencias llame al <a href="tel:911">911</a>.
   </div>
+  <div class="aviso-fase" role="note">
+    <strong>FASE EXPERIMENTAL.</strong> Prototipo de investigación, sin validación oficial. Las
+    listas de zonas y las recomendaciones son estimaciones experimentales del proyecto, no alertas
+    ni instrucciones.
+  </div>
   <div id="aviso-borrador" class="aviso-borrador" role="alert" hidden>
     BORRADOR LOCAL: incluye registros <strong>sin revisión humana</strong>. No publicar.
   </div>
 
   <header class="cabecera">
-    <h1>Guayaquil Resiliente</h1>
+    <h1 class="marca"><img src="logo.png" alt="" width="36" height="36"> Inti
+      <span class="lema">anegaciones en Guayaquil</span></h1>
     <nav aria-label="Secciones">
       <a href="#mapa">Mapa</a>
       <a href="#eventos">Eventos</a>
       <a href="#mareas">Mareas</a>
       <a href="#contexto">Lluvia y contexto</a>
       <a href="#cobertura">Cobertura</a>
+      <a href="plan.html">Recomendaciones (experimental)</a>
       <a href="metodo.html">Datos y método</a>
     </nav>
   </header>

@@ -31,7 +31,7 @@ reutilizable (CSV, XLSX, Shapefile, GeoPackage o GeoJSON):
 4. Si existe, el **protocolo o umbral** que utiliza SEGURA EP para activar su respuesta ante
    lluvias coincidentes con pleamar.
 
-La información se utilizará en **Guayaquil Resiliente**, un proyecto cívico, gratuito y de código
+La información se utilizará en **Inti**, un proyecto cívico, gratuito y de código
 abierto que analiza con qué condiciones de lluvia y marea se anega cada punto crítico de la ciudad.
 El proyecto no emite alertas ni reemplaza a las autoridades; citará a SEGURA EP como fuente y
 compartirá con la institución sus resultados y código. Agradeceré también conocer las condiciones de

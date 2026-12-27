@@ -40,3 +40,6 @@ sitio/descargas/
 
 # Registros de la actualización automática
 datos/registros/
+
+# Paquetes construidos para GitHub Releases
+dist/

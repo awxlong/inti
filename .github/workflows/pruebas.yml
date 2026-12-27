@@ -1,0 +1,28 @@
+# Pruebas sin red en Linux y Windows: comprueban que el proyecto funciona en Windows 10/11.
+name: pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.sistema }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Instalar dependencias
+        run: uv sync --frozen
+      - name: Pruebas
+        run: uv run pytest
+      - name: Estilo
+        if: matrix.sistema == 'ubuntu-latest'
+        run: uv run ruff check . && uv run ruff format --check .

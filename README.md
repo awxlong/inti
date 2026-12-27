@@ -1,3 +1,5 @@
+<img src="sitio/logo.png" alt="Logotipo de Inti: una gota con olas" width="96" align="right">
+
 # Inti
 
 Proyecto cívico de código abierto que construye un **inventario abierto y fechado de anegaciones
@@ -5,6 +7,12 @@ urbanas en Guayaquil**, lo une con la **lluvia** (INAMHI, pluviómetros municipa
 **marea** (INOCAR, estación Guayaquil-Río) de cada evento, y estima **con qué condiciones se anega
 cada punto crítico**. El objetivo es convertir el pronóstico oficial de lluvia y la tabla de mareas
 en una lista de puntos a vigilar, con evidencia histórica verificable.
+
+**Sobre el nombre.** *Inti* es el nombre quechua del Sol, venerado como divinidad en la
+tradición andina. El proyecto lo usa como homenaje, al modo de otras aplicaciones del país como
+Amaru. No cuenta con el aval ni la participación de pueblos o comunidades indígenas y no pretende
+representar esa tradición. El código interno conserva el nombre anterior del proyecto
+(`guayaquil_resiliente`) para no romper importaciones ni tareas programadas.
 
 **Idioma del proyecto: español.** Lee primero [`CLAUDE.md`](CLAUDE.md).
 
@@ -27,20 +35,40 @@ inspeccionar primero estas zonas». El proyecto mide si eso se cumple con datos 
 el resultado aunque sea negativo
 ([`validacion_pronostico.md`](documentacion/validacion_pronostico.md)).
 
-**Un caso que el mapa estático no marcaba.** Con el modelo ajustado solo con datos hasta 2023, la
-evaluación se hizo con 2024–2026. Ese período tuvo 141 zona-días con reportes, y 73 cayeron en
-zonas que ningún mapa público de vulnerabilidad de SEGURA EP marcaba en 2023. La lista diaria
-de 10 zonas del modelo encontró **30 de esos 73** (IC 95 % 0,31–0,53), frente a 13 de los 68
-reportes dentro del mapa (0,12–0,30). Por ejemplo, Chongón, sector Colibrí 2:
-- primer reporte en enero de 2022;
-- en el mapa de 2023, la marca oficial más cercana estaba a 15 km, y SEGURA EP añadió un tramo
-  ahí en 2024;
-- la lista lo puso entre las 10 primeras en 10 de sus 12 días con reportes, y primero en cinco.
+**Un caso que el mapa estático no marcaba.** La prueba se planteó como un ensayo
+retrospectivo, parecido a evaluar un biomarcador nuevo frente al protocolo vigente:
 
-Los reportes vienen de la propia capa de eventos de SEGURA EP, así que esto **no** muestra que
-SEGURA EP lo ignorara. Muestra que unir el registro fechado con la lista señala dónde mirar sin
-esperar a que se actualice el mapa. Del mapa solo se conoce el año de cada tramo, no el mes.
-Detalle y límites en
+1. **El protocolo vigente** es el mapa público de vulnerabilidad de SEGURA EP (vías inundables,
+   señalética, sitios de marea alta), tal como estaba a fines de 2023.
+2. **La prueba nueva** es la lista diaria del proyecto: las 10 zonas de 1 km que el modelo pone
+   primero cada día. El modelo se ajustó solo con datos hasta 2023 y quedó congelado.
+3. **La verdad de referencia** son los reportes reales de anegación de 2024 a 2026, que ninguno
+   de los dos había visto: 141 zona-días con reportes.
+4. **Resultado:** 73 de esos 141 reportes cayeron en zonas que el mapa de 2023 no marcaba. La
+   lista encontró **30 de esos 73** (IC 95 % 0,31–0,53). Dentro del mapa encontró 13 de 68
+   (0,12–0,30). Es decir, la lista aporta más justo donde el mapa no llega.
+
+**Por qué funciona.** Las cifras del modelo quedaron fijas en 2023, pero cada zona lleva la
+cuenta de sus reportes anteriores, y esa cuenta se actualiza con cada nuevo reporte. Una zona que
+empieza a anegarse sube en la lista a los pocos reportes, sin esperar a que alguien añada un
+tramo al mapa.
+
+**Ejemplo: Chongón, sector Colibrí 2.**
+- Tenía un solo reporte antes de 2024 (enero de 2022). La marca oficial más cercana en el mapa de
+  2023 estaba a 15 km.
+- El 12-ene-2024, con ese único antecedente, la lista lo ponía en el puesto 40 de 132 y no lo
+  señaló.
+- Con los reportes siguientes subió: 16.º, 7.º, 6.º en enero y febrero de 2024. Desde el 11 de febrero
+  de 2025 quedó entre los tres primeros en sus días con reportes, y primero en cinco. En total
+  estuvo en la lista en 10 de sus 12 días con reportes.
+- SEGURA EP añadió un tramo de vía inundable ahí en el mapa de 2024. Del mapa solo se conoce el
+  año, así que no se puede decir si la lista se adelantó semanas o meses.
+
+**Lo que esto no demuestra.** Los reportes vienen de la propia capa de eventos de SEGURA EP:
+SEGURA EP sí conocía el lugar, y lo incorporó a su mapa. El aporte es unir el registro fechado con
+una lista diaria de forma sistemática y verificable. Lo que sube una zona es su historial, no la
+lluvia ni la marea, que solo deciden qué días vigilar. No se compara con Amaru ni con Flood Hub,
+porque no hay archivo de lo que mostraron esos días. Detalle y límites en
 [`contraste_mapas_oficiales.md`](documentacion/contraste_mapas_oficiales.md).
 
 No compite con Amaru ni con Flood Hub, que avisan al público. Este proyecto ofrece evidencia y una
@@ -49,21 +77,53 @@ alimentar esas aplicaciones.
 
 ## Demostración
 
-![Demostración: mapa de anegaciones, vista por evento con la marea del día, revisión humana asistida, plan de vigilancia con borradores comparados a ciegas y lugares que el mapa estático no marcaba](documentacion/demo/demo.gif)
+![Demostración: mapa de anegaciones, vista por evento, recomendaciones experimentales con dos borradores comparados a ciegas (reglas y Qwen local), evaluación humana, revisión asistida y lugares que el mapa estático no marcaba](documentacion/demo/demo.gif)
 
-Video en mejor calidad (2 min 27 s): [`documentacion/demo/demo.mp4`](documentacion/demo/demo.mp4).
-Muestra:
-- el sitio estático;
-- la revisión asistida de los 522 registros;
-- el plan de vigilancia experimental, con dos borradores comparados a ciegas: uno por reglas y
-  otro de Qwen ejecutado **en el propio equipo**;
-- desde 1:20, **lo que el mapa estático no marcaba**: lugares con reportes que el mapa de
-  vulnerabilidad de 2023 no marcaba y que el modelo, ajustado solo con datos hasta 2023, puso en
-  su lista de 2024–2026. Los datos son públicos (capa de eventos de SEGURA EP, mareas del INOCAR,
-NASA IMERG) y el sitio está en modo borrador local, porque los registros siguen en revisión
-humana. El pronóstico de 45 mm es un ejemplo, no un pronóstico real.
+Video en mejor calidad (2 min 38 s): [`documentacion/demo/demo.mp4`](documentacion/demo/demo.mp4).
+Muestra, en este orden:
+- **el sitio** (0:00): mapa, ficha de un punto, vista por evento con la marea del día y
+  calendario de pleamares;
+- **la página «Recomendaciones (experimental)»** (0:25): lluvia de ejemplo, zonas ordenadas por
+  el modelo con evidencia «a de b días», dos borradores comparados a ciegas (reglas y Qwen
+  ejecutado **en el propio equipo**; la espera del modelo va acelerada), evaluación, resultado
+  después del evento y valoración de cada acción;
+- **«Datos y método»** (1:28): cómo funcionan las recomendaciones y qué no son;
+- **la herramienta interna** (1:38): revisión «Por lugar» y «Uno a uno»;
+- **lo que el mapa estático no marca** (2:07): reportes 2024–2026 fuera del mapa de
+  vulnerabilidad de 2023 que el modelo, ajustado solo con datos hasta 2023, puso en su lista.
+
+Los datos son públicos (capa de eventos de SEGURA EP, mareas del INOCAR, NASA IMERG) y el sitio
+está en modo borrador local. Los 45 mm son un ejemplo, no un pronóstico real. El video se
+rehace con `uv run --with playwright python scripts/grabar_demo.py` cuando cambia la interfaz.
 
 ## Instalación y uso
+
+### Descargar e instalar (sin saber programar)
+
+Cada versión en la página **Releases** del repositorio trae dos archivos ZIP:
+
+| Archivo | Para quién | Cómo se usa |
+|---|---|---|
+| `inti-sitio-<versión>.zip` | Cualquier persona, en cualquier equipo con un navegador moderno, también Windows antiguos y teléfonos | Descomprimir y doble clic en `index.html`. No instala nada |
+| `inti-<versión>.zip` | Personal técnico que revisa registros y prueba el plan de vigilancia | Descomprimir y doble clic en `instalar_y_abrir_windows.bat` (o `instalar_y_abrir_macos.command`, o `instalar_y_abrir_linux.sh`). La primera vez instala `uv`, Python 3.12 y las dependencias, y descarga los datos públicos (30–40 min, `scripts/preparar_datos.py`); después abre en segundos |
+
+Ninguno lleva datos sin licencia de redistribución: el sitio es la versión pública (solo
+registros revisados) y la herramienta trae solo código; `datos/borrador/` y el video quedan fuera
+(`.gitattributes`). Para el modelo de lenguaje hace falta además `llama-server` con un modelo
+local (ver abajo); sin él, todo funciona con el borrador por reglas.
+
+Cómo se arma una versión:
+
+```bash
+uv run python scripts/construir_paquetes.py          # deja los dos ZIP y sus sumas SHA-256 en dist/
+git tag v0.1.0 && git push origin v0.1.0             # GitHub Actions prueba en Linux y Windows y
+                                                     # crea el borrador de la versión con la herramienta
+```
+
+Después se adjunta a mano el ZIP del sitio al borrador y se publica: el sitio necesita los datos
+locales, que no están en Git. El paquete de la herramienta sale del último commit, así que los
+cambios sin confirmar no entran. Mientras el repositorio sea privado, solo sus colaboradores ven
+las versiones.
 
 ### Uso diario: tres piezas
 
@@ -71,7 +131,7 @@ humana. El pronóstico de 45 mm es un ejemplo, no un pronóstico real.
 |---|---|---|---|
 | **Sitio** (`sitio/index.html`) | Mapa público: anegaciones, vista por evento, pleamares | Es una **foto** de los datos. La actualización automática la rehace 3 veces al día; las capas de SEGURA EP se consultan en vivo desde el navegador | `open sitio/index.html` (sin servidor) |
 | **Herramienta interna** (Streamlit) | Revisión de registros, captura, plan de vigilancia, contraste con el mapa oficial | Sí: lee y escribe la base local en cada clic | `uv run python scripts/iniciar_captura.py` → http://localhost:8501 |
-| **Modelo de lenguaje local** (opcional) | Qwen en `llama-server`, para el borrador B del plan y la extracción de lugares | Sí, mientras el servidor esté abierto | ver abajo |
+| **Modelo de lenguaje local** (opcional) | Qwen en `llama-server`, para el borrador del modelo en el plan (herramienta y página «Recomendaciones» del sitio) y la extracción de lugares | Sí, mientras el servidor esté abierto | ver abajo |
 
 ```bash
 # 1. (Opcional) servidor del modelo local, en una terminal aparte; tarda ~1 min en cargar
@@ -86,6 +146,7 @@ uv run python scripts/iniciar_captura.py
 # 3. Sitio: rehacer la foto con los datos actuales y abrirla
 uv run python scripts/exportar_sitio.py --borrador   # LOCAL: incluye registros sin revisar
 open sitio/index.html
+open sitio/plan.html     # recomendaciones experimentales; usa Qwen si está encendido
 ```
 
 Sin el servidor del modelo, todo funciona igual: el plan muestra solo el borrador por reglas y
@@ -202,11 +263,36 @@ Lluvia satelital IMERG: ver [`nasa_earthdata.md`](documentacion/nasa_earthdata.m
 vulnerabilidad de SEGURA EP tal como estaba en el año de corte. Los resultados se ven en la
 sección «Lo que el mapa estático no marca» de la herramienta.
 
+El plan de vigilancia está en dos lugares:
+- **Sitio, página «Recomendaciones (experimental)»** (`sitio/plan.html`): el flujo completo en
+  el navegador, marcado como **FASE EXPERIMENTAL**. Cada borrador lleva el sello «RECOMENDACIÓN
+  EXPERIMENTAL». El borrador del modelo solo aparece si quien abre la página tiene Qwen en su
+  propio equipo (la página solo acepta `127.0.0.1` o `localhost`). Las evaluaciones quedan en
+  el navegador y se descargan como JSON; `uv run python scripts/importar_evaluaciones_sitio.py
+  archivo.json` las incorpora al registro interno, que el ciclo semanal resume.
+- **Herramienta interna** (`uv run python scripts/iniciar_captura.py` → «Plan de vigilancia
+  (experimental)»): el mismo flujo, con el registro local y los ejemplos corregidos.
+
+El catálogo de acciones aún no lo valida SEGURA EP: las recomendaciones son borradores para
+evaluar el método, no instrucciones. En la versión pública, la lista de zonas usa solo
+registros publicables; con menos de 5 zonas, usa zonas ficticias marcadas como DEMOSTRACIÓN CON
+DATOS FICTICIOS.
+
 La sección «Plan de vigilancia» combina el pronóstico oficial de lluvia (transcrito, con enlace)
 y la tabla de mareas con el modelo validado. Devuelve una lista de zonas con su frecuencia
 observada y dos borradores de plan para comparar a ciegas: uno por reglas y otro con el modelo
 de lenguaje local. La persona elige, corrige y, después del evento, registra qué sirvió. Detalle
 en [`plan_vigilancia.md`](documentacion/plan_vigilancia.md).
+
+**Ciclo semanal.** Cada evaluación actualiza en el acto los pesos de las acciones y los ejemplos
+que ve el modelo. Una vez por semana, la actualización automática ejecuta
+`scripts/ciclo_semanal_plan.py`:
+- exporta los pares A/B a `datos/procesados/preferencias_plan.jsonl`;
+- escribe un resumen en `datos/procesados/resumen_plan_semanal.json`;
+- avisa si hay planes cuya fecha ya pasó sin que se registrara qué sirvió.
+
+El modelo de lenguaje no se reentrena solo: el ajuste con esos pares se decide a mano, cuando haya
+suficientes.
 
 La extracción de lugares desde el texto pegado de un boletín puede usar un modelo de lenguaje
 **local** (servidor compatible con OpenAI en `GR_LLM_URL`, por defecto `http://127.0.0.1:8080/v1`,

@@ -100,6 +100,12 @@ def pasos_por_defecto(hoy=None) -> list[Paso]:
             "Compara los reportes con el mapa oficial de vulnerabilidad a la fecha de corte.",
         ),
         Paso(
+            "plan_semanal",
+            ["scripts/ciclo_semanal_plan.py"],
+            24 * 7,
+            "Resume la retroalimentación humana del plan de vigilancia y exporta los pares A/B.",
+        ),
+        Paso(
             "sitio",
             ["scripts/exportar_sitio.py", "--borrador"],
             4,
@@ -194,11 +200,28 @@ def contar_pendientes() -> dict:
     from guayaquil_resiliente.aplicacion.pagina_revision import clasificar
     from guayaquil_resiliente.inventario.almacenamiento import Almacen
 
+    planes = planes_sin_resultado()
     if not configuracion.RUTA_INVENTARIO.exists():
-        return {"bloque": 0, "casos": 0, "lluvia": len(filas_por_revisar())}
+        return {"bloque": 0, "casos": 0, "lluvia": len(filas_por_revisar()), "planes": planes}
     with Almacen(configuracion.RUTA_INVENTARIO) as almacen:
         p = clasificar(almacen)
-    return {"bloque": len(p.lote), "casos": len(p.casos), "lluvia": len(filas_por_revisar())}
+    return {
+        "bloque": len(p.lote),
+        "casos": len(p.casos),
+        "lluvia": len(filas_por_revisar()),
+        "planes": planes,
+    }
+
+
+def planes_sin_resultado() -> int:
+    """Planes de vigilancia cuya fecha ya pasó y aún no tienen «qué sirvió» registrado."""
+    from guayaquil_resiliente.analisis import plan_vigilancia as pv
+
+    ruta = configuracion.PROCESADOS / pv.RUTA_PLANES.name
+    if not ruta.exists():
+        return 0
+    with pv.RegistroPlanes(ruta) as reg:
+        return len(reg.pendientes_de_resultado(datetime.now(ZONA_HORARIA).date()))
 
 
 def texto_notificacion(resultado: dict) -> str | None:
@@ -214,6 +237,8 @@ def texto_notificacion(resultado: dict) -> str | None:
         partes.append(f"{p['bloque']} registros para aprobar en bloque")
     if p.get("lluvia"):
         partes.append(f"{p['lluvia']} datos de lluvia por revisar")
+    if p.get("planes"):
+        partes.append(f"{p['planes']} planes de vigilancia esperan su resultado")
     if fallos:
         partes.append(f"fallaron: {', '.join(fallos)}")
     return "; ".join(partes) or None
@@ -229,7 +254,7 @@ def notificar(texto: str) -> None:  # pragma: no cover - depende del sistema
         [
             "osascript",
             "-e",
-            f'display notification "{seguro}" with title "Guayaquil Resiliente" '
+            f'display notification "{seguro}" with title "Inti" '
             'subtitle "Abra la herramienta de revisión"',
         ],
         check=False,

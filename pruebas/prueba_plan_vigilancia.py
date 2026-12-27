@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -165,3 +165,26 @@ def prueba_al_modelo_solo_van_10_zonas(ctx, catalogo):
     )
     texto = pv.instruccion_usuario(muchas, catalogo, {}, [])
     assert '"z9"' in texto and '"z10"' not in texto
+
+
+def prueba_resumen_semanal(tmp_path, ctx, catalogo):
+    ctx = dict(ctx, lluvia_mm=15.0)  # con 15 mm las reglas no proponen «confirmar_camaras»
+    reglas = pv.plan_por_reglas(ctx, catalogo)
+    otro = pv.Plan(
+        "modelo_local",
+        [{"id_accion": "confirmar_camaras", "zonas": ["z1"], "justificacion": ""}],
+        "Otro",
+    )
+    hoy = max(datetime.now(pv.ZONA_HORARIA).date(), date(2027, 2, 11))
+    with pv.RegistroPlanes(tmp_path / "p.duckdb") as reg:
+        vacio = reg.resumen_semanal(hoy)
+        assert vacio["comparaciones_totales"] == 0 and vacio["planes_sin_resultado"] == 0
+        reg.guardar_comparacion(ctx, reglas, otro, "A", {"util": 4}, "v")
+        r = reg.resumen_semanal(hoy)
+        despues = reg.resumen_semanal(hoy + timedelta(days=30))
+    assert r["comparaciones_totales"] == 1 and r["pares_preferencia"] == 1
+    assert r["planes_sin_resultado"] == 1  # el 2027-02-10 ya pasó y falta «qué sirvió»
+    assert r["acciones_peor_valoradas"][0]["id_accion"] == "confirmar_camaras"
+    assert r["acciones_mejor_valoradas"][0]["peso"] > 0.5
+    # Pasada la semana, la comparación ya no cuenta como «de la semana».
+    assert despues["comparaciones_semana"] == 0 and despues["comparaciones_totales"] == 1

@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Datos y método — Guayaquil Resiliente</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <title>Datos y método — Inti</title>
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -12,9 +14,16 @@
     No es una alerta oficial ni garantiza que una calle esté transitable.
     En emergencias llame al <a href="tel:911">911</a>.
   </div>
+  <div class="aviso-fase" role="note">
+    <strong>FASE EXPERIMENTAL.</strong> Prototipo de investigación, sin validación oficial. Las
+    listas de zonas y las recomendaciones son estimaciones experimentales del proyecto, no alertas
+    ni instrucciones.
+  </div>
   <header class="cabecera">
-    <h1>Guayaquil Resiliente</h1>
-    <nav aria-label="Secciones"><a href="index.html">← Volver al mapa</a></nav>
+    <h1 class="marca"><img src="logo.png" alt="" width="36" height="36"> Inti
+      <span class="lema">anegaciones en Guayaquil</span></h1>
+    <nav aria-label="Secciones"><a href="index.html">← Volver al mapa</a>
+      <a href="plan.html">Recomendaciones (experimental)</a></nav>
   </header>
   <main>
     <section>
@@ -23,6 +32,12 @@
         marea y la lluvia de cada día, para estudiar con qué condiciones se anega cada punto. No
         sustituye al INAMHI, al INOCAR, al Municipio, a SEGURA EP, a la Secretaría Nacional de
         Gestión de Riesgos ni a los servicios de emergencia (911).</p>
+      <h3 id="nombre">Sobre el nombre</h3>
+      <p><strong>Inti</strong> es el nombre quechua del Sol, venerado como divinidad en la
+        tradición andina. El proyecto lo usa como homenaje, al modo de otras aplicaciones del país
+        como Amaru. <strong>No cuenta con el aval ni la participación de pueblos o comunidades
+        indígenas</strong> y no pretende representar esa tradición. Se agradecen observaciones
+        sobre el uso del nombre.</p>
     </section>
 
     <section>
@@ -69,6 +84,37 @@
         Las intersecciones tienen una precisión de ±50 m; un sector puede tener ±2 000 m. Solo se
         asignan automáticamente las coincidencias exactas; las aproximadas o ambiguas quedan como
         «ubicación desconocida» hasta que una persona las confirme. Nunca se inventa una ubicación.</p>
+    </section>
+
+    <section id="recomendaciones">
+      <h2>Recomendaciones experimentales: cómo funcionan</h2>
+      <p><strong>Fase experimental.</strong> La página <a href="plan.html">Recomendaciones</a>
+        es un prototipo para que personas evalúen y mejoren el método. Sus borradores no tienen
+        validación oficial y no deben seguirse como instrucciones.</p>
+      <ol>
+        <li><strong>Lista de zonas.</strong> Usted transcribe la lluvia del pronóstico oficial del
+          INAMHI; la pleamar se completa con la tabla del INOCAR. Una regresión logística ajustada
+          con el inventario ordena las zonas de 1 km. Dentro de un mismo día, el orden lo decide
+          sobre todo el historial de reportes de cada zona (ver la validación en el repositorio).
+          No se muestran probabilidades: solo el orden y frecuencias «a de b días».</li>
+        <li><strong>Dos borradores a ciegas.</strong> Uno sale de reglas fijas; el otro, de un
+          modelo de lenguaje (Qwen) que se ejecuta en el equipo de quien usa la página. Ambos solo
+          pueden elegir acciones de un catálogo cerrado (revisar sumideros, inspeccionar en
+          pleamar, compartir el pronóstico oficial con comités…) y zonas de la lista. Un filtro
+          elimina, y muestra, cualquier acción o zona inventada y cualquier mención de evacuar,
+          alertas, zonas seguras, rutas, transitabilidad, porcentajes o «se inundará».</li>
+        <li><strong>Evaluación humana.</strong> La persona elige A, B, empate o ninguno, califica
+          cuatro criterios y puede escribir la versión corregida. Después del evento registra si
+          cada acción se hizo y si sirvió.</li>
+        <li><strong>Aprendizaje.</strong> Cada acción tiene una valoración (media de una
+          distribución Beta con éxitos y fracasos) que reordena el catálogo; las mejores versiones
+          corregidas se usan como ejemplos para el modelo. Las evaluaciones exportadas se importan
+          cada semana y se convierten en pares de preferencia para un ajuste futuro de Qwen, que se
+          decide a mano: el modelo no se reentrena solo.</li>
+      </ol>
+      <p>El catálogo de acciones es una propuesta del proyecto y debe revisarlo SEGURA EP o la SNGR
+        antes de cualquier uso operativo. Mientras no haya suficientes registros publicables, la
+        versión pública usa zonas ficticias, marcadas como DEMOSTRACIÓN CON DATOS FICTICIOS.</p>
     </section>
 
     <section>

@@ -1,4 +1,4 @@
-"""Guayaquil Resiliente: inventario abierto de anegaciones urbanas vinculado a lluvia y marea.
+"""Inti: inventario abierto de anegaciones urbanas en Guayaquil, vinculado a lluvia y marea.
 
 Herramienta experimental, no certificada y no oficial. En emergencias llame al 911.
 """

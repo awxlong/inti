@@ -1,5 +1,5 @@
 @echo off
-rem Guayaquil Resiliente - instalacion en Windows 10/11 (64 bits). No requiere administrador.
+rem Inti - instalacion en Windows 10/11 (64 bits). No requiere administrador.
 rem Windows XP, Vista, 7 y 8 no son compatibles: Python 3.12 exige Windows 8.1 o posterior
 rem (se recomienda Windows 10 22H2 o 11). En equipos antiguos, use el sitio estatico desde
 rem cualquier navegador moderno o desde un telefono.

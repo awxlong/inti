@@ -175,12 +175,14 @@ def main() -> None:  # pragma: no cover - interfaz
 
     from guayaquil_resiliente.inventario.almacenamiento import Almacen
 
-    st.set_page_config(page_title="Guayaquil Resiliente — Captura", layout="wide")
+    st.set_page_config(
+        page_title="Inti — Captura", page_icon=str(RAIZ / "sitio" / "favicon.png"), layout="wide"
+    )
     demo = modo_demostracion()
     ruta_bd = RUTA_INVENTARIO_DEMO if demo else RUTA_INVENTARIO
     ruta_top = RUTA_TOPONIMOS_FICTICIOS if demo else RUTA_TOPONIMOS
 
-    st.title("Guayaquil Resiliente — captura de boletines")
+    st.title("Inti — captura de boletines")
     st.warning(AVISO_EXPERIMENTAL)
     if demo:
         st.error(

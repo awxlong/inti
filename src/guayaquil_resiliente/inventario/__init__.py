@@ -1,1 +1,1 @@
-"""Subpaquete de Guayaquil Resiliente."""
+"""Subpaquete de Inti."""

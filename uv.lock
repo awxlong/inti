@@ -216,6 +216,7 @@ dependencies = [
     { name = "statsmodels" },
     { name = "streamlit" },
     { name = "tenacity" },
+    { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
 
 [package.dev-dependencies]
@@ -241,6 +242,7 @@ requires-dist = [
     { name = "statsmodels", specifier = ">=0.15.0" },
     { name = "streamlit", specifier = ">=1.40" },
     { name = "tenacity", specifier = ">=9.0" },
+    { name = "tzdata", marker = "sys_platform == 'win32'", specifier = ">=2024.1" },
 ]
 provides-extras = ["ml"]
 

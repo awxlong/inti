@@ -22,11 +22,22 @@ import sys
 import tempfile
 from pathlib import Path
 
+from guayaquil_resiliente.analisis.plan_vigilancia import RUTA_PLANES
+from guayaquil_resiliente.analisis.pronostico import ModeloPronostico
 from guayaquil_resiliente.aplicacion.exportar_sitio import CARPETA_SITIO, exportar
 from guayaquil_resiliente.configuracion import PROCESADOS, RAIZ
 from guayaquil_resiliente.inventario.almacenamiento import Almacen
 
-ARCHIVOS_ESTATICOS = ["index.html", "metodo.html", "app.js", "estilo.css"]
+ARCHIVOS_ESTATICOS = [
+    "index.html",
+    "metodo.html",
+    "plan.html",
+    "app.js",
+    "plan.js",
+    "estilo.css",
+    "logo.png",
+    "favicon.png",
+]
 DESTINO = PROCESADOS / "sitio_publico"
 RAMA = "gh-pages"
 
@@ -40,7 +51,13 @@ def construir(destino: Path = DESTINO) -> dict:
     (destino / ".nojekyll").write_text("", "utf-8")  # servir tal cual, sin Jekyll
     with Almacen() as almacen:
         registros = almacen.leer()
-    datos = exportar(registros, borrador=False, carpeta=destino)
+    datos = exportar(
+        registros,
+        borrador=False,
+        carpeta=destino,
+        modelo=ModeloPronostico.cargar(),
+        ruta_planes=RUTA_PLANES,
+    )
     verificar(destino, {r.id_registro for r in registros if r.publicable})
     return datos
 
@@ -56,6 +73,17 @@ def verificar(destino: Path, ids_publicables: set[str]) -> None:
     }
     if not ids <= ids_publicables:
         raise SystemExit(f"{len(ids - ids_publicables)} registros no publicables: no se sube.")
+    verificar_plan(destino)
+
+
+def verificar_plan(destino: Path) -> None:
+    """La página de recomendaciones no lleva texto libre de personas ni historial no publicable."""
+    texto = (destino / "datos" / "plan.js").read_text("utf-8")
+    plan = json.loads(texto.removeprefix("window.GR_PLAN = ").rstrip().rstrip(";"))
+    if plan["ejemplos"]:
+        raise SystemExit("plan.js lleva ejemplos escritos por personas: no se sube.")
+    if plan["modo"] == "real" and plan["tabla_frecuencias"] is not None:
+        raise SystemExit("plan.js lleva la tabla de frecuencias completa: no se sube.")
 
 
 def publicar(destino: Path = DESTINO) -> str:

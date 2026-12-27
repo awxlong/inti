@@ -1,1 +1,6 @@
 *.bat text eol=crlf
+
+# Fuera de los paquetes de GitHub Releases (`git archive`): datos sin licencia de redistribución
+# y el video, que muestra puntos derivados de capas de SEGURA EP.
+datos/borrador/** export-ignore
+documentacion/demo/** export-ignore

@@ -192,3 +192,40 @@ def prueba_transcrito_sin_ubicacion_ofrece_candidatos(datos_ficticios, crear_eve
     assert ev[sin.id_registro].confianza == REVISAR
     assert ev[sin.id_registro].alternativas
     assert ev[exacto.id_registro].confianza == ALTA, ev[exacto.id_registro].motivos
+
+
+def prueba_latlon_copiado_de_otra_fila_sugiere_geometria(tmp_path, parroquias):
+    # Las dos coordenadas caen en la misma parroquia, pero LAT/LON repite la geometría de
+    # otra fila (error de copiar y pegar observado en la capa de SEGURA EP).
+    copiado = a_web(Point(621500, 9763500))
+    entidades = [
+        _entidad(1, 619500, 9761500, "BARRIO UNO", lat=copiado.y, lon=copiado.x),
+        _entidad(2, 621520, 9763500, "BARRIO DOS"),
+    ]
+    ev, ids, _ = _evaluar(tmp_path, entidades, parroquias)
+    e = ev[ids[1]]
+    assert e.confianza == REVISAR  # sigue pidiendo una persona
+    assert e.sugerencia["opcion"] == "actual"
+    assert "OBJECTID 2" in e.sugerencia["razon"]
+
+
+def prueba_latlon_sin_copia_no_sugiere(tmp_path, parroquias):
+    otro = a_web(Point(621500, 9763500))
+    ev, ids, _ = _evaluar(
+        tmp_path, [_entidad(1, 619500, 9761500, lat=otro.y, lon=otro.x)], parroquias
+    )
+    assert ev[ids[1]].sugerencia["opcion"] is None
+
+
+def prueba_copia_se_busca_en_toda_la_capa(tmp_path, parroquias):
+    # La fila de la que se copió el LAT/LON ya fue revisada (no está entre los pendientes).
+    copiado = a_web(Point(621500, 9763500))
+    entidades = [
+        _entidad(1, 619500, 9761500, "BARRIO UNO", lat=copiado.y, lon=copiado.x),
+        _entidad(2, 621520, 9763500, "BARRIO DOS"),
+    ]
+    ruta = tmp_path / "capa.esrijson"
+    ruta.write_text(json.dumps({"spatialReference": {"wkid": 32717}, "features": entidades}))
+    ids = ids_segura_por_objeto(ruta)
+    [e] = evaluar_eventos_segura(ruta, {1: ids[1]}, parroquias)
+    assert e.sugerencia["opcion"] == "actual"

@@ -6,7 +6,7 @@
 Estimado equipo del Instituto Nacional de Meteorología e Hidrología (INAMHI):
 
 Mi nombre es [nombre] y vivo en Guayaquil. Desarrollo de manera independiente y sin fines de lucro
-**Guayaquil Resiliente**, un proyecto de código abierto que relaciona las anegaciones urbanas
+**Inti**, un proyecto de código abierto que relaciona las anegaciones urbanas
 registradas por las autoridades municipales con la lluvia y la marea de cada evento, para estudiar
 con qué condiciones se anega cada punto crítico de la ciudad.
 

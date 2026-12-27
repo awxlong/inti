@@ -1,0 +1,37 @@
+INTI: herramienta interna (versión experimental)
+================================================
+
+Herramienta experimental de apoyo comunitario. No es una alerta oficial ni garantiza
+que una calle esté transitable. En emergencias llame al 911.
+
+QUÉ ES
+  Una aplicación local que se abre en el navegador (http://localhost:8501) para:
+  - revisar los registros de anegación (solo los dudosos piden su decisión);
+  - transcribir boletines oficiales;
+  - preparar un plan de vigilancia experimental con dos borradores comparados a ciegas
+    (reglas y, si lo tiene, un modelo de lenguaje local);
+  - ver «lo que el mapa estático no marca».
+
+CÓMO ABRIRLA (doble clic)
+  Windows 10/11 (64 bits) ... instalar_y_abrir_windows.bat
+  macOS ..................... instalar_y_abrir_macos.command
+                              (la primera vez: clic derecho → Abrir, para que macOS lo permita)
+  Linux ..................... instalar_y_abrir_linux.sh
+
+  La primera vez instala uv, Python 3.12 y las dependencias (unos minutos) y descarga los
+  datos públicos (30 a 40 minutos). Las siguientes veces abre en segundos.
+  Necesita conexión a Internet y unos 2 GB libres. No requiere permisos de administrador.
+
+  Windows XP, Vista, 7 y 8 no pueden ejecutar Python 3.12. En esos equipos use el
+  «sitio portátil» (archivo inti-sitio-*.zip de la misma versión), que se
+  abre con doble clic en cualquier navegador moderno, o ábralo desde un teléfono.
+
+OTRAS FORMAS
+  Docker (cualquier sistema):  docker compose up --build
+  Desarrollo:                  uv sync && uv run python scripts/iniciar_captura.py
+
+DATOS Y LICENCIAS
+  El paquete no trae datos: los descarga de fuentes públicas en su equipo y no los
+  comparte. Las capas municipales y de SEGURA EP no tienen licencia de redistribución
+  declarada: no las publique sin autorización. Detalles en README.md y en
+  documentacion/privacidad.md. Código bajo licencia MIT (archivo LICENSE).

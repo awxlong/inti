@@ -285,8 +285,23 @@ def escribir_descargas(registros: list[EventoAnegacion], carpeta: Path) -> dict:
 
 
 def exportar(
-    registros: list[EventoAnegacion], borrador: bool, carpeta: Path = CARPETA_SITIO
+    registros: list[EventoAnegacion],
+    borrador: bool,
+    carpeta: Path = CARPETA_SITIO,
+    modelo=None,
+    ruta_planes: Path | None = None,
 ) -> dict:
+    """Escribe datos.js, las descargas y plan.js (página «Recomendaciones experimentales»).
+
+    `modelo` y `ruta_planes` (registro de evaluaciones) son opcionales: sin modelo, la página de
+    recomendaciones usa DEMOSTRACIÓN CON DATOS FICTICIOS. `scripts/exportar_sitio.py` y
+    `scripts/publicar_sitio.py` pasan el modelo entrenado y el registro local.
+    """
+    from guayaquil_resiliente.aplicacion.exportar_plan import (
+        construir_datos_plan,
+        escribir_datos_plan,
+    )
+
     datos = construir_datos(registros, borrador)
     datos["descargas"] = escribir_descargas(registros, carpeta / "descargas")
     (carpeta / "datos").mkdir(parents=True, exist_ok=True)
@@ -294,4 +309,8 @@ def exportar(
         "window.GR_DATOS = " + json.dumps(datos, ensure_ascii=False, separators=(",", ":")) + ";\n",
         "utf-8",
     )
+    hoy = datetime.now(ZONA_HORARIA).date()
+    plan = construir_datos_plan(registros, borrador, hoy, modelo, ruta_planes)
+    escribir_datos_plan(plan, carpeta)
+    datos["plan_modo"] = plan["modo"]
     return datos

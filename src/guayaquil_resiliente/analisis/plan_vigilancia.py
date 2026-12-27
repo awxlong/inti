@@ -310,7 +310,11 @@ class RegistroPlanes:
         version_catalogo: str,
         edicion: str | None = None,
         comentario: str | None = None,
+        ident: str | None = None,
+        fecha_creacion: datetime | None = None,
     ) -> str:
+        """Guarda una comparación. `ident` y `fecha_creacion` sirven para importar evaluaciones
+        hechas en el sitio (`scripts/importar_evaluaciones_sitio.py`)."""
         if preferido not in PREFERENCIAS:
             raise ValueError(f"Preferencia inválida: {preferido}")
         for k, v in calificaciones.items():
@@ -322,10 +326,11 @@ class RegistroPlanes:
                     "La versión corregida o el comentario usan términos no permitidos "
                     "(alertas, evacuación, rutas, porcentajes…). Reformule."
                 )
-        ident = str(uuid.uuid4())
+        ident = ident or str(uuid.uuid4())
         self._con.execute(
             "INSERT INTO comparacion VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [ident, datetime.now(ZONA_HORARIA), ctx["fecha"], json.dumps(ctx, ensure_ascii=False),
+            [ident, fecha_creacion or datetime.now(ZONA_HORARIA), ctx["fecha"],
+             json.dumps(ctx, ensure_ascii=False),
              json.dumps(plan_a.a_dict(), ensure_ascii=False),
              json.dumps(plan_b.a_dict(), ensure_ascii=False) if plan_b else None,
              preferido, json.dumps(calificaciones), (edicion or "").strip() or None,
@@ -378,12 +383,27 @@ class RegistroPlanes:
             return c["plan_b"]
         return None
 
+    def existe(self, ident: str) -> bool:
+        return bool(
+            self._con.execute("SELECT count(*) FROM comparacion WHERE id = ?", [ident]).fetchone()[
+                0
+            ]
+        )
+
     def pesos_acciones(self) -> dict[str, float]:
         """Media posterior Beta(1 + éxitos, 1 + fracasos) por acción.
 
         Éxitos: «sirvió» tras el evento (peso 1) y estar en el plan preferido (peso 0,5).
         Fracasos: «no sirvió» (peso 1) y estar solo en el plan rechazado (peso 0,5).
         """
+        exitos, fracasos = self.conteos_acciones()
+        return {
+            k: (1 + exitos.get(k, 0)) / (2 + exitos.get(k, 0) + fracasos.get(k, 0))
+            for k in set(exitos) | set(fracasos)
+        }
+
+    def conteos_acciones(self) -> tuple[dict[str, float], dict[str, float]]:
+        """(éxitos, fracasos) por acción, con los pesos descritos en `pesos_acciones`."""
         exitos: dict[str, float] = {}
         fracasos: dict[str, float] = {}
         for ida, util in self._con.execute("SELECT id_accion, util FROM resultado").fetchall():
@@ -402,10 +422,7 @@ class RegistroPlanes:
                 exitos[ida] = exitos.get(ida, 0) + 0.5
             for ida in p - g:
                 fracasos[ida] = fracasos.get(ida, 0) + 0.5
-        return {
-            k: (1 + exitos.get(k, 0)) / (2 + exitos.get(k, 0) + fracasos.get(k, 0))
-            for k in set(exitos) | set(fracasos)
-        }
+        return exitos, fracasos
 
     def ejemplos(self, ctx: dict, catalogo: dict[str, Accion], n: int = 2) -> list[str]:
         """Versiones corregidas (o elegidas) con mejor puntuación de «útil», las más recientes."""
@@ -422,6 +439,37 @@ class RegistroPlanes:
                 candidatos.append((util, str(c["fecha_objetivo"]), texto))
         candidatos.sort(reverse=True)
         return [t for _, _, t in candidatos[:n]]
+
+    def resumen_semanal(self, hoy, dias: int = 7) -> dict:
+        """Lo que la retroalimentación humana enseñó en la última semana, y lo que falta.
+
+        Es lo que muestra el ciclo semanal (`scripts/ciclo_semanal_plan.py`): cuántas
+        comparaciones nuevas hubo, cuántos planes esperan su resultado tras el evento y cómo
+        quedaron los pesos de las acciones. No reentrena el modelo de lenguaje.
+        """
+        from datetime import timedelta
+
+        desde = hoy - timedelta(days=dias)
+        filas = self._con.execute(
+            "SELECT preferido, CAST(fecha_creacion AS DATE) FROM comparacion"
+        ).fetchall()
+        nuevas = [p for p, f in filas if f > desde]
+        pesos = self.pesos_acciones()
+        orden = sorted(pesos.items(), key=lambda kv: kv[1], reverse=True)
+        return {
+            "fecha": str(hoy),
+            "comparaciones_totales": len(filas),
+            "comparaciones_semana": len(nuevas),
+            "preferencias_semana": {p: nuevas.count(p) for p in sorted(set(nuevas))},
+            "pares_preferencia": sum(1 for p, _ in filas if p in ("A", "B")),
+            "planes_sin_resultado": len(self.pendientes_de_resultado(hoy)),
+            "acciones_mejor_valoradas": [
+                {"id_accion": k, "peso": round(v, 3)} for k, v in orden[:5]
+            ],
+            "acciones_peor_valoradas": [
+                {"id_accion": k, "peso": round(v, 3)} for k, v in orden[::-1][:5] if v < 0.5
+            ],
+        }
 
     def exportar_preferencias(self, ruta: Path, catalogo: dict[str, Accion]) -> int:
         """Pares (instrucción, elegido, rechazado) en JSONL para un ajuste futuro (DPO)."""

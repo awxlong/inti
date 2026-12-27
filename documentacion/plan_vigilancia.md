@@ -36,6 +36,11 @@ Sección «Plan de vigilancia (experimental)» de la herramienta (`scripts/inici
   se hace automáticamente**. Conviene esperar a tener al menos unos cientos de pares de varias
   personas revisoras y evaluarlo con pares reservados antes de usarlo.
 
+- **Ciclo semanal.** `scripts/ciclo_semanal_plan.py`, dentro de la actualización automática,
+  exporta los pares, escribe `datos/procesados/resumen_plan_semanal.json` (comparaciones de la
+  semana, acciones mejor y peor valoradas) y hace que la notificación avise de los planes cuya
+  fecha pasó sin resultado registrado.
+
 Con pocas personas evaluando, el aprendizaje es lento: tras una temporada de lluvias habrá
 decenas de evaluaciones, no miles. Lo que más enseña es el registro posterior al evento.
 
