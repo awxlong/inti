@@ -5,26 +5,11 @@
 El objetivo de este proyecto de código abierto es construir un inventario une datos de la **lluvia** (INAMHI, pluviómetros municipales, NASA IMERG) y la **marea** (INOCAR, estación Guayaquil-Río) para estimar **con qué condiciones se anega un punto crítico**. El objetivo es **convertir el pronóstico oficial de lluvia junto con la tabla de mareas en una lista de puntos a vigilar**, con evidencia histórica verificable.
 
 
+## Motivación
 
-## Qué aporta frente a aplicaciones que ya existe
+La lluvia en Guayaquil es drenado a través de el Río Daule, Río Guayas y el Estero Salado. Si la marea es alta (*pleamar*), este drenaje puede ser reducido o interrumpido temporalmente, lo cual puede causar anegaciones. En otras palabras, la misma lluvia puede no anegar si la marea es baja (*bajamar*). Debido a que las mareas se predicen con años de antelación, saber con qué marea
+se anegó cada zona permite una predicción de «¿puede llover mañana?» a «mañana entre las 14:00 y las 18:00, inspeccionar primero estas zonas con alta probabilidad de anegación». El proyecto mide si este efecto de pleamar/bajamar se cumple en base a datos existentes([`validacion_pronostico.md`](documentacion/validacion_pronostico.md)). 
 
-| | [Google Flood Hub](https://sites.research.google/floods/l/0/0/3) | [Amaru](https://amaruapp.com/info.php) | [Mapas de SEGURA EP / IGM](https://seguraep.gob.ec/index.php/geoportal-2) | **Inti (este proyecto)** |
-|---|---|---|---|---|
-| Qué responde | ¿Crecerá un río en los próximos 7 días? | ¿Qué riesgo de clima hay en las próximas horas en mi ciudad? | ¿Qué zonas son susceptibles? | **¿Qué zonas se reportaron anegadas, con cuánta lluvia y con qué pleamar? ¿Dónde inspeccionar primero mañana?** |
-| Escala | cuencas y ríos | ciudad | zonas (1:5 000) | **zona de 1 km a intersección, con su precisión** |
-| Marea | no | mencionada | no | **sí: tabla del INOCAR para cada evento** |
-| Registro histórico de eventos | no | no | no | **sí: 2011–2026, con fuente citada de cada registro** |
-| Para quién | público general | público general | planificación | **personal técnico y comités comunitarios** |
-
-Guayaquil desagua por gravedad hacia el Río Guayas y el Estero Salado. Con la marea alta, las
-descargas quedan sumergidas y el agua de lluvia no sale. La misma lluvia puede no anegar con
-bajamar y sí con pleamar. Como las mareas se predicen con años de antelación, saber con qué marea
-se anegó cada zona permite pasar de «puede llover mañana» a «mañana entre las 14:00 y las 18:00,
-inspeccionar primero estas zonas». El proyecto mide si eso se cumple en base a datos existentes([`validacion_pronostico.md`](documentacion/validacion_pronostico.md)).
-
-**La hipótesis, como grafo causal.** Cada flecha es una relación causa → efecto que se supone.
-Los recuadros con borde continuo son variables que el proyecto ya mide; los de borde punteado
-todavía no se miden, o solo de forma indirecta.
 
 ```mermaid
 flowchart LR
@@ -34,7 +19,7 @@ flowchart LR
   MA["Marea astronómica<br/>tabla del INOCAR"]
   RIO["Caudal del Guayas<br/>lluvia en la cuenca, represas"]
   NIV["Nivel del río y los esteros<br/>en las descargas"]
-  CUE["Cuenca de drenaje y su descarga<br/>Daule, Guayas o esteros"]
+  CUE["Cuenca de drenaje <br/> y su descarga<br/>Daule, Guayas o esteros"]
   HOR["¿Coincide el pico de escorrentía<br/>con la pleamar en esa descarga?"]
   ESC["Agua que entra<br/>a la red de drenaje"]
   CAP["Capacidad de desagüe<br/>descargas sumergidas, compuertas"]
@@ -69,11 +54,8 @@ flowchart LR
   class ENOS,RIO,NIV,CUE,HOR,ESC,CAP,ZON,ANE,COB nomedido
 ```
 
-Cómo leerlo:
-- La marea actúa **a través del desagüe**: con pleamar, las descargas al río y a los esteros quedan
-  sumergidas y el agua de lluvia sale más lento. No basta con saber que mañana habrá pleamar: hay
-  que saber **a qué cuerpo de agua descarga cada cuenca** (Daule, Guayas o esteros) y si el **pico
-  de escorrentía** llega a la descarga **con la marea alta**. En zonas sin red pluvial o con
+- La marea actúa **a través del desagüe**: con pleamar, las descargas al río y a los esteros quedan sumergidas y el agua de lluvia sale más lento. No basta con saber que mañana habrá pleamar: hay
+  que saber **a qué cuerpo de agua descarga cada cuenca** (Daule, Guayas o Estero Salado) y si el **pico de escorrentía** llega a la descarga **con la marea alta**. En zonas sin red pluvial o con
   sumideros obstruidos, el agua se acumula aunque la marea esté baja.
 - Esta hipótesis no es nueva: es la base del diseño del drenaje de la ciudad. El Plan Maestro de
   Interagua (2021) atribuye las inundaciones pluviales a la lluvia «y por el efecto combinado de
@@ -173,6 +155,18 @@ Muestra, en este orden:
 Los datos son públicos (capa de eventos de SEGURA EP, mareas del INOCAR, NASA IMERG) y el sitio
 está en modo borrador local. Los 45 mm son un ejemplo, no un pronóstico real. El video se
 rehace con `uv run --with playwright python scripts/grabar_demo.py` cuando cambia la interfaz.
+
+
+## Qué aporta frente a aplicaciones que ya existe
+
+| | [Google Flood Hub](https://sites.research.google/floods/l/0/0/3) | [Amaru](https://amaruapp.com/info.php) | [Mapas de SEGURA EP / IGM](https://seguraep.gob.ec/index.php/geoportal-2) | **Inti (este proyecto)** |
+|---|---|---|---|---|
+| Qué responde | ¿Crecerá un río en los próximos 7 días? | ¿Qué riesgo de clima hay en las próximas horas en mi ciudad? | ¿Qué zonas son susceptibles? | **¿Qué zonas se reportaron anegadas, con cuánta lluvia y con qué pleamar? ¿Dónde inspeccionar primero mañana?** |
+| Escala | cuencas y ríos | ciudad | zonas (1:5 000) | **zona de 1 km a intersección, con su precisión** |
+| Marea | no | mencionada | no | **sí: tabla del INOCAR para cada evento** |
+| Registro histórico de eventos | no | no | no | **sí: 2011–2026, con fuente citada de cada registro** |
+| Para quién | público general | público general | planificación | **personal técnico y comités comunitarios** |
+
 
 ## Instalación y uso
 
@@ -391,31 +385,62 @@ with Almacen() as a:
     a.exportar_geoparquet("datos/procesados/inventario.parquet")
 ```
 
-## Estado
+## Funcionalidades
 
-| Componente | Estado |
-|---|---|
-| Esquema `evento_anegacion` con validaciones | ✅ |
-| Almacenamiento DuckDB + exportación CSV/GeoParquet | ✅ |
-| Conector ArcGIS REST (paginación, hash, procedencia) | ✅ |
-| Diccionario de topónimos: capas municipales + OSM + alias curados | ✅ |
-| Geocodificador exacto/difuso/intersecciones/«entre» | ✅ |
-| Herramienta de captura y revisión Streamlit | ✅ |
-| Capas públicas SEGURA EP (491 eventos 2011–2026) | ✅ uso local, sin redistribuir |
-| Mareas INOCAR 2023–2026 (predicción, con fase lunar) | ✅ |
-| Lluvia: boletines INAMHI + serie mensual histórica | ✅ parcial |
-| Lluvia diaria IMERG 2011–2026 y mareas INOCAR 2011–2026 | ✅ |
-| Lluvia por hora (INAMHI / pluviómetros municipales) | ⏳ solicitud formal |
-| Pronóstico experimental con validación temporal y líneas base | ✅ resultados en `validacion_pronostico.md` |
-| Plan de vigilancia con LLM local y evaluación humana A/B | ✅ experimental, interno |
-| Contraste con los mapas oficiales de vulnerabilidad (mapa a la fecha de corte) | ✅ `contraste_mapas_oficiales.md` |
-| Windows 10/11 y Docker | ✅ Windows sin probar en un equipo real; Docker sin probar (no instalado aquí) |
-| Verificación automática + revisión en bloque / uno a uno | ✅ |
-| Actualización programada (launchd) con avisos | ✅ |
-| Extracción de lugares con modelo local (Qwen vía llama-server) | ✅ opcional |
-| Puntos críticos (agrupación a 250 m) | ✅ |
-| Sitio estático v0.1 (modo borrador) | ✅ falta revisión humana del inventario |
-| Publicación en GitHub Pages (solo revisados y redistribuibles) | ✅ script listo; sin publicar aún |
+**Mapa público de anegaciones** (sitio estático, sin servidor; funciona en teléfonos)
+- Mapa de los lugares con reportes de anegación, con el tamaño según los días con reportes y un
+  anillo que muestra la precisión de la ubicación.
+- Ficha de cada punto: fecha, institución que informa, enlace a la fuente, lluvia del día y
+  pleamar más cercana.
+- Vista por evento: lugares reportados ese día, curva de marea y lluvia.
+- Calendario de pleamares altas de las próximas semanas (INOCAR, Guayaquil-Río).
+- Descarga del inventario publicable en CSV y GeoJSON.
+- Solo publica registros revisados por una persona y de fuentes que permiten redistribuirlos.
+
+**Recomendaciones experimentales** (página del sitio y herramienta interna)
+- Ordena las zonas de 1 km a partir de la lluvia pronosticada y la pleamar, con la evidencia
+  «reportada en a de b días con condiciones similares», sin porcentajes.
+- Genera dos borradores de acciones, uno por reglas y otro con un modelo de lenguaje local
+  (Qwen), que se comparan a ciegas. Solo admiten acciones de un catálogo cerrado; un filtro quita
+  alertas, rutas y términos como «evacuar».
+- La persona elige un borrador, lo califica, lo corrige y, después del evento, registra qué sirvió.
+- El sistema aprende de esas evaluaciones: valoración de cada acción, ejemplos aprobados y pares
+  de preferencia para ajustar Qwen (el ajuste se hace a mano).
+
+**Inventario de anegaciones con revisión humana** (herramienta interna, Streamlit)
+- Reúne eventos de 2011 a 2026: 491 de la capa pública de SEGURA EP y notas de prensa que citan a
+  instituciones.
+- Transcribe boletines oficiales con hora de corte, institución y enlace.
+- Ubica cada lugar mencionado («Calle J y Calle 40», «Mucho Lote 1», «Av. del Bombero») con un
+  diccionario de topónimos municipales y de OpenStreetMap, y declara su precisión en metros.
+- Verifica cada registro automáticamente y solo pide decisión en los dudosos: aprobación en
+  bloque, revisión uno a uno o por lugar.
+
+**Lluvia y marea de cada evento**
+- Mareas predichas del INOCAR desde 2011.
+- Lluvia diaria por satélite (NASA IMERG) desde 2011, boletines del INAMHI y serie mensual
+  histórica.
+- Actualización automática tres veces al día, con aviso cuando hay algo que revisar.
+
+**Análisis y validación**
+- Modelo experimental (regresión logística) con validación temporal y comparación con líneas
+  base simples; los resultados negativos también se publican
+  ([`validacion_pronostico.md`](documentacion/validacion_pronostico.md)).
+- Contraste con el mapa oficial de vulnerabilidad: lugares con reportes que el mapa no marcaba
+  ([`contraste_mapas_oficiales.md`](documentacion/contraste_mapas_oficiales.md)).
+
+**Instalación**
+- Paquetes de doble clic para Windows 10/11, macOS y Linux; sitio portátil que se abre sin
+  instalar nada; Docker.
+
+**Pendiente**
+- Lluvia por hora de los pluviómetros del INAMHI y de SEGURA EP (solicitud formal). Sin ella no
+  se puede medir si la coincidencia de la lluvia con la pleamar anega más.
+- Autorización de SEGURA EP para publicar sus registros: hoy el sitio público solo muestra las
+  notas de prensa.
+- Probar Windows en un equipo real y Docker.
+- Publicar el sitio en GitHub Pages: el script está listo, pero falta hacer público el
+  repositorio.
 
 Documentación: [`metodologia.md`](documentacion/metodologia.md),
 [`sesgos_y_limitaciones.md`](documentacion/sesgos_y_limitaciones.md),
