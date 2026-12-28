@@ -2,38 +2,116 @@
 
 # Inti
 
-Proyecto cívico de código abierto que construye un **inventario abierto y fechado de anegaciones
-urbanas en Guayaquil**, lo une con la **lluvia** (INAMHI, pluviómetros municipales, NASA IMERG) y la
-**marea** (INOCAR, estación Guayaquil-Río) de cada evento, y estima **con qué condiciones se anega
-cada punto crítico**. El objetivo es convertir el pronóstico oficial de lluvia y la tabla de mareas
-en una lista de puntos a vigilar, con evidencia histórica verificable.
+El objetivo de este proyecto de código abierto es construir un inventario une datos de la **lluvia** (INAMHI, pluviómetros municipales, NASA IMERG) y la **marea** (INOCAR, estación Guayaquil-Río) para estimar **con qué condiciones se anega un punto crítico**. El objetivo es **convertir el pronóstico oficial de lluvia junto con la tabla de mareas en una lista de puntos a vigilar**, con evidencia histórica verificable.
 
-**Sobre el nombre.** *Inti* es el nombre quechua del Sol, venerado como divinidad en la
-tradición andina. El proyecto lo usa como homenaje, al modo de otras aplicaciones del país como
-Amaru. No cuenta con el aval ni la participación de pueblos o comunidades indígenas y no pretende
-representar esa tradición. El código interno conserva el nombre anterior del proyecto
-(`guayaquil_resiliente`) para no romper importaciones ni tareas programadas.
 
-**Idioma del proyecto: español.** Lee primero [`CLAUDE.md`](CLAUDE.md).
 
-## Qué aporta frente a lo que ya existe
+## Qué aporta frente a aplicaciones que ya existe
 
-| | Google Flood Hub | Amaru | Mapas de SEGURA EP / IGM | **Este proyecto** |
+| | [Google Flood Hub](https://sites.research.google/floods/l/0/0/3) | [Amaru](https://amaruapp.com/info.php) | [Mapas de SEGURA EP / IGM](https://seguraep.gob.ec/index.php/geoportal-2) | **Inti (este proyecto)** |
 |---|---|---|---|---|
 | Qué responde | ¿Crecerá un río en los próximos 7 días? | ¿Qué riesgo de clima hay en las próximas horas en mi ciudad? | ¿Qué zonas son susceptibles? | **¿Qué zonas se reportaron anegadas, con cuánta lluvia y con qué pleamar? ¿Dónde inspeccionar primero mañana?** |
-| Escala | cuencas y ríos | ciudad | zonas (1:5 000) | zona de 1 km a intersección, con su precisión |
-| Marea | no | lo menciona, sin modelo | no | **sí: tabla del INOCAR para cada evento** |
-| Registro histórico abierto de eventos | no | no | no | **sí: 2011–2026, con fuente de cada registro** |
-| Validación publicada contra líneas base | no aplica | no | no aplica | **sí, aunque el resultado sea negativo** |
+| Escala | cuencas y ríos | ciudad | zonas (1:5 000) | **zona de 1 km a intersección, con su precisión** |
+| Marea | no | mencionada | no | **sí: tabla del INOCAR para cada evento** |
+| Registro histórico de eventos | no | no | no | **sí: 2011–2026, con fuente citada de cada registro** |
 | Para quién | público general | público general | planificación | **personal técnico y comités comunitarios** |
 
-Guayaquil desagua por gravedad hacia el río Guayas y el Estero Salado. Con la marea alta, las
+Guayaquil desagua por gravedad hacia el Río Guayas y el Estero Salado. Con la marea alta, las
 descargas quedan sumergidas y el agua de lluvia no sale. La misma lluvia puede no anegar con
 bajamar y sí con pleamar. Como las mareas se predicen con años de antelación, saber con qué marea
 se anegó cada zona permite pasar de «puede llover mañana» a «mañana entre las 14:00 y las 18:00,
-inspeccionar primero estas zonas». El proyecto mide si eso se cumple con datos reales, y publica
-el resultado aunque sea negativo
-([`validacion_pronostico.md`](documentacion/validacion_pronostico.md)).
+inspeccionar primero estas zonas». El proyecto mide si eso se cumple en base a datos existentes([`validacion_pronostico.md`](documentacion/validacion_pronostico.md)).
+
+**La hipótesis, como grafo causal.** Cada flecha es una relación causa → efecto que se supone.
+Los recuadros con borde continuo son variables que el proyecto ya mide; los de borde punteado
+todavía no se miden, o solo de forma indirecta.
+
+```mermaid
+flowchart LR
+  ENOS["El Niño (ENOS)"]
+  LL["Lluvia en la ciudad<br/>pronóstico INAMHI · IMERG diaria"]
+  LP["Lluvia de los días previos"]
+  MA["Marea astronómica<br/>tabla del INOCAR"]
+  RIO["Caudal del Guayas<br/>lluvia en la cuenca, represas"]
+  NIV["Nivel del río y los esteros<br/>en las descargas"]
+  CUE["Cuenca de drenaje y su descarga<br/>Daule, Guayas o esteros"]
+  HOR["¿Coincide el pico de escorrentía<br/>con la pleamar en esa descarga?"]
+  ESC["Agua que entra<br/>a la red de drenaje"]
+  CAP["Capacidad de desagüe<br/>descargas sumergidas, compuertas"]
+  ZON["Rasgos fijos de la zona<br/>cota, red, sumideros obstruidos"]
+  ANE["Anegación real"]
+  COB["Cobertura de observación<br/>cámaras, prensa, avenidas"]
+  REP["Reporte de anegación<br/>inventario"]
+  HIS["Historial de reportes<br/>de la zona"]
+
+  ENOS --> LL & RIO & NIV
+  MA --> NIV
+  RIO --> NIV
+  LL --> ESC
+  LP --> ESC
+  ESC --> HOR
+  NIV --> HOR
+  CUE --> NIV
+  CUE --> ESC
+  HOR --> CAP
+  ZON --> CAP
+  ESC --> ANE
+  CAP --> ANE
+  ZON --> ANE
+  ANE --> REP
+  COB --> REP
+  ZON -.-> HIS
+  COB -.-> HIS
+
+  classDef medido fill:#eef5fd,stroke:#257de0,stroke-width:2px,color:#191919
+  classDef nomedido fill:#ffffff,stroke:#666666,stroke-width:1.5px,stroke-dasharray:5 4,color:#191919
+  class LL,LP,MA,REP,HIS medido
+  class ENOS,RIO,NIV,CUE,HOR,ESC,CAP,ZON,ANE,COB nomedido
+```
+
+Cómo leerlo:
+- La marea actúa **a través del desagüe**: con pleamar, las descargas al río y a los esteros quedan
+  sumergidas y el agua de lluvia sale más lento. No basta con saber que mañana habrá pleamar: hay
+  que saber **a qué cuerpo de agua descarga cada cuenca** (Daule, Guayas o esteros) y si el **pico
+  de escorrentía** llega a la descarga **con la marea alta**. En zonas sin red pluvial o con
+  sumideros obstruidos, el agua se acumula aunque la marea esté baja.
+- Esta hipótesis no es nueva: es la base del diseño del drenaje de la ciudad. El Plan Maestro de
+  Interagua (2021) atribuye las inundaciones pluviales a la lluvia «y por el efecto combinado de
+  los niveles de marea y de los ríos en las partes más bajas» (p. 636). Calcula la marea de diseño
+  por separado para las descargas a los ríos Daule y Guayas y para las descargas a los esteros, y
+  toma como «la condición más desfavorable» que el pico del hidrograma de salida encuentre la
+  marea alta en la descarga (p. 655). Lo nuevo aquí es **medir con eventos reales** cuánto pesa
+  esa coincidencia.
+- El mismo documento advierte que la lluvia intensa y los picos de marea son independientes: que
+  coincidan es cuestión de azar, no de física (p. 655). Por eso hace falta la hora de cada
+  evento, y no solo el día.
+- Lo que se observa es el **reporte**, no la anegación. Un reporte depende también de que alguien
+  mire (cámaras, prensa, avenidas visibles). Por eso «no reportado» no significa «no anegado».
+- El **historial** de una zona resume a la vez sus rasgos fijos y cuánto se la observa. Por eso
+  sirve para ordenar zonas, aunque no distingue entre las dos causas.
+
+**Qué usa cada pieza.**
+- **El modelo** (regresión logística) recibe la lluvia del día y de los días previos, la pleamar
+  máxima, su interacción con la lluvia, el historial de la zona y el esfuerzo de reporte de la
+  ciudad.
+- **Qwen** no calcula riesgo. Recibe la lista ya ordenada, la lluvia del pronóstico, la altura y
+  la hora de la pleamar y, por zona, la evidencia «reportada en a de b días con condiciones
+  similares». Con eso redacta acciones del catálogo. No recibe la hora del pico de lluvia, así
+  que no puede saber si coincide con la pleamar.
+
+Referencia: Interagua C. Ltda., [*Ajuste y revisión del Plan Maestro de los servicios de agua
+potable, alcantarillado sanitario y drenaje pluvial de Guayaquil*, Tomo I](https://www.interagua.com.ec/sites/default/files/2023-03/tomo_i._vf_0.pdf)
+(2021), cap. 7, pp. 636 y 654–655.
+
+**Qué dicen los datos hasta ahora.** Validación temporal: el modelo se ajustó con datos hasta
+2023, se congeló y se evaluó con 2024–2026. Detalle completo en
+[`validacion_pronostico.md`](documentacion/validacion_pronostico.md).
+
+![Infografía de la validación: la lluvia distingue los días con reportes (89 de cada 100 pares frente a 50 al azar); el historial de la zona ordena las zonas (34 de cada 100 zonas reportadas estaban en las 10 primeras, frente a 8 al azar); el efecto de la marea aún no es concluyente (con ≥ 40 mm, 12 de 35 días con pleamar alta tuvieron reportes, frente a 8 de 41 con pleamar baja, con intervalos que se solapan)](documentacion/figuras/validacion_pronostico.svg)
+
+En resumen: **la lluvia dice qué días vigilar**, **el historial dice qué zonas primero**, y **la
+marea todavía no muestra un efecto claro**. Para medirlo hace falta lluvia por hora, que es lo
+que se pide al INAMHI y a SEGURA EP.
 
 **Un caso que el mapa estático no marcaba.** La prueba se planteó como un ensayo
 retrospectivo, parecido a evaluar un biomarcador nuevo frente al protocolo vigente:
@@ -343,21 +421,17 @@ Documentación: [`metodologia.md`](documentacion/metodologia.md),
 [`sesgos_y_limitaciones.md`](documentacion/sesgos_y_limitaciones.md),
 [`privacidad.md`](documentacion/privacidad.md).
 
-## Cómo colaborar
+## Avisos
 
-1. Envía las solicitudes de `documentacion/` al INAMHI y a SEGURA EP.
-2. Transcribe boletines de anegación de esta temporada con la herramienta de captura.
-3. Propón alias en `datos/referencia/alias_toponimos.yaml` para nombres populares de lugares.
-
-## Principios
-
-- Una frecuencia histórica no es una probabilidad calibrada.
-- «No reportado» no significa «no anegado».
-- Pronósticos, observaciones y mareas se muestran por separado.
-- Cada dato indica su fuente, fecha, precisión y licencia.
+- Una predicción de que un punto es crítico no representa una probabilidad calibrada.
+- Un punto etiquetado como «No reportado» no significa «no esté anegado».
 - El sistema no sustituye a las autoridades. En emergencias: **911**.
 
 ## Revisión de fuentes
 
 Catálogo revisado el 20 de diciembre de 2026 (`datos/catalogo_fuentes.yaml`). Las condiciones de
-acceso y licencia pueden cambiar; verifícalas antes de publicar.
+acceso y licencia pueden cambiar.
+
+## Nombre del proyecto
+
+*Inti* es el nombre de la Divinidad del Sol venerado en la tradición andina. El proyecto usa este nombre a su homenaje.

@@ -174,6 +174,12 @@ def main(argv: list[str] | None = None) -> int:
     RUTA_INFORME.write_text(informe(r, zonas, rango, args.solo_revisados), "utf-8")
     print(r["conclusion"])
     print(f"Informe: {RUTA_INFORME}")
+    # Infografía del README (cifras agregadas), rehecha con cada reentrenamiento.
+    import subprocess  # noqa: PLC0415
+
+    subprocess.run(
+        [sys.executable, str(RAIZ / "scripts" / "infografia_validacion.py")], check=False
+    )
     if r.get("variantes"):
         pr.ajustar_final(tabla, zonas, eventos, r).guardar()
         print(f"Modelo final guardado en {pr.RUTA_MODELO}")

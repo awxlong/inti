@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="990" viewBox="0 0 900 990" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="Resultados de la validación del pronóstico experimental">
+<rect width="900" height="990" fill="#ffffff"/>
+<text x="30" y="40" font-size="24" fill="#191919" font-weight="700" text-anchor="start">¿Funciona el pronóstico experimental? Validación temporal</text>
+<text x="30" y="66" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Ajustado con datos hasta el 2023-12-31 y congelado; evaluado con los 1088 días posteriores (141 zona-días con reportes, 132 zonas de 1 km).</text>
+<text x="30" y="85" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Estimación experimental del proyecto, no oficial. «No reportado» no significa «no anegado».</text>
+<text x="30" y="130" font-size="20" fill="#191919" font-weight="700" text-anchor="start">1 · ¿Qué días vigilar?</text>
+<text x="30" y="154" font-size="14" fill="#666666" font-weight="400" text-anchor="start">De cada 100 pares (un día con reportes, un día sin reportes), ¿en cuántos el modelo pone primero el día con reportes?</text>
+<line x1="250.0" y1="172" x2="250.0" y2="314" stroke="#ececec" stroke-width="1"/>
+<text x="250.0" y="330" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">0</text>
+<line x1="364.0" y1="172" x2="364.0" y2="314" stroke="#ececec" stroke-width="1"/>
+<text x="364.0" y="330" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">20</text>
+<line x1="478.0" y1="172" x2="478.0" y2="314" stroke="#ececec" stroke-width="1"/>
+<text x="478.0" y="330" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">40</text>
+<line x1="592.0" y1="172" x2="592.0" y2="314" stroke="#ececec" stroke-width="1"/>
+<text x="592.0" y="330" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">60</text>
+<line x1="706.0" y1="172" x2="706.0" y2="314" stroke="#ececec" stroke-width="1"/>
+<text x="706.0" y="330" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">80</text>
+<line x1="820.0" y1="172" x2="820.0" y2="314" stroke="#ececec" stroke-width="1"/>
+<text x="820.0" y="330" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">100</text>
+<text x="238" y="192" font-size="14" fill="#191919" font-weight="400" text-anchor="end">solo historial de la zona</text>
+<path d="M250,178 H545.7359230603911 Q549.7359230603911,178 549.7359230603911,182 V192 Q549.7359230603911,196 545.7359230603911,196 H250 Z" fill="#9dc3ef"/>
+<text x="557.7359230603911" y="192" font-size="14" fill="#191919" font-weight="700" text-anchor="start">53</text>
+<text x="238" y="226" font-size="14" fill="#191919" font-weight="400" text-anchor="end">solo marea</text>
+<path d="M250,212 H578.6582312486569 Q582.6582312486569,212 582.6582312486569,216 V226 Q582.6582312486569,230 578.6582312486569,230 H250 Z" fill="#9dc3ef"/>
+<text x="590.6582312486569" y="226" font-size="14" fill="#191919" font-weight="700" text-anchor="start">58</text>
+<text x="238" y="260" font-size="14" fill="#191919" font-weight="600" text-anchor="end">solo lluvia</text>
+<path d="M250,246 H752.8810444874275 Q756.8810444874275,246 756.8810444874275,250 V260 Q756.8810444874275,264 752.8810444874275,264 H250 Z" fill="#257de0"/>
+<text x="764.8810444874275" y="260" font-size="14" fill="#191919" font-weight="700" text-anchor="start">89</text>
+<text x="238" y="294" font-size="14" fill="#191919" font-weight="600" text-anchor="end">lluvia + marea + historial</text>
+<path d="M250,280 H751.7070707070708 Q755.7070707070708,280 755.7070707070708,284 V294 Q755.7070707070708,298 751.7070707070708,298 H250 Z" fill="#257de0"/>
+<text x="763.7070707070708" y="294" font-size="14" fill="#191919" font-weight="700" text-anchor="start">89</text>
+<line x1="535.0" y1="168" x2="535.0" y2="316" stroke="#191919" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="540.0" y="166" font-size="12" fill="#666666" font-weight="400" text-anchor="start">azar: 50</text>
+<text x="30" y="354" font-size="14" fill="#191919" font-weight="400" text-anchor="start">La LLUVIA es la que distingue qué días habrá reportes. Agregar la marea no mejora este resultado.</text>
+<text x="30" y="398" font-size="20" fill="#191919" font-weight="700" text-anchor="start">2 · ¿Qué zonas inspeccionar primero?</text>
+<text x="30" y="422" font-size="14" fill="#666666" font-weight="400" text-anchor="start">De cada 100 zonas que sí tuvieron reportes, ¿cuántas estaban entre las 10 primeras de la lista de ese día?</text>
+<line x1="250.0" y1="440" x2="250.0" y2="514" stroke="#ececec" stroke-width="1"/>
+<text x="250.0" y="530" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">0</text>
+<line x1="364.0" y1="440" x2="364.0" y2="514" stroke="#ececec" stroke-width="1"/>
+<text x="364.0" y="530" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">10</text>
+<line x1="478.0" y1="440" x2="478.0" y2="514" stroke="#ececec" stroke-width="1"/>
+<text x="478.0" y="530" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">20</text>
+<line x1="592.0" y1="440" x2="592.0" y2="514" stroke="#ececec" stroke-width="1"/>
+<text x="592.0" y="530" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">30</text>
+<line x1="706.0" y1="440" x2="706.0" y2="514" stroke="#ececec" stroke-width="1"/>
+<text x="706.0" y="530" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">40</text>
+<line x1="820.0" y1="440" x2="820.0" y2="514" stroke="#ececec" stroke-width="1"/>
+<text x="820.0" y="530" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">50</text>
+<text x="238" y="460" font-size="14" fill="#191919" font-weight="600" text-anchor="end">solo historial de la zona</text>
+<path d="M250,446 H629.9206349206348 Q633.9206349206348,446 633.9206349206348,450 V460 Q633.9206349206348,464 629.9206349206348,464 H250 Z" fill="#257de0"/>
+<text x="641.9206349206348" y="460" font-size="14" fill="#191919" font-weight="700" text-anchor="start">34</text>
+<text x="238" y="494" font-size="14" fill="#191919" font-weight="600" text-anchor="end">lluvia + marea + historial</text>
+<path d="M250,480 H629.9206349206348 Q633.9206349206348,480 633.9206349206348,484 V494 Q633.9206349206348,498 629.9206349206348,498 H250 Z" fill="#257de0"/>
+<text x="641.9206349206348" y="494" font-size="14" fill="#191919" font-weight="700" text-anchor="start">34</text>
+<line x1="336.3636363636364" y1="436" x2="336.3636363636364" y2="516" stroke="#191919" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="341.3636363636364" y="434" font-size="12" fill="#666666" font-weight="400" text-anchor="start">azar: 8</text>
+<text x="30" y="554" font-size="14" fill="#191919" font-weight="400" text-anchor="start">Elegir 10 de 132 zonas al azar encontraría ≈8 de cada 100. La lista encuentra ≈4 veces más.</text>
+<text x="30" y="574" font-size="14" fill="#191919" font-weight="400" text-anchor="start">Lo que ordena las zonas es su HISTORIAL: la lluvia y la marea son iguales para toda la ciudad en estos datos.</text>
+<text x="30" y="618" font-size="20" fill="#191919" font-weight="700" text-anchor="start">3 · ¿Importa la marea?</text>
+<text x="30" y="642" font-size="14" fill="#666666" font-weight="400" text-anchor="start">Días con algún reporte de anegación, según la lluvia del día y la pleamar (alta = ≥ 4,36 m). Punto = observado; línea = intervalo 95 %.</text>
+<circle cx="250" cy="675" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="680" font-size="13" fill="#191919" font-weight="400" text-anchor="start">pleamar baja</text>
+<circle cx="400" cy="675" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="412" y="680" font-size="13" fill="#191919" font-weight="400" text-anchor="start">pleamar alta</text>
+<line x1="250.0" y1="698" x2="250.0" y2="868" stroke="#ececec" stroke-width="1"/>
+<text x="250.0" y="884" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">0 %</text>
+<line x1="345.0" y1="698" x2="345.0" y2="868" stroke="#ececec" stroke-width="1"/>
+<text x="345.0" y="884" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">10 %</text>
+<line x1="440.0" y1="698" x2="440.0" y2="868" stroke="#ececec" stroke-width="1"/>
+<text x="440.0" y="884" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">20 %</text>
+<line x1="535.0" y1="698" x2="535.0" y2="868" stroke="#ececec" stroke-width="1"/>
+<text x="535.0" y="884" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">30 %</text>
+<line x1="630.0" y1="698" x2="630.0" y2="868" stroke="#ececec" stroke-width="1"/>
+<text x="630.0" y="884" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">40 %</text>
+<line x1="725.0" y1="698" x2="725.0" y2="868" stroke="#ececec" stroke-width="1"/>
+<text x="725.0" y="884" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">50 %</text>
+<line x1="820.0" y1="698" x2="820.0" y2="868" stroke="#ececec" stroke-width="1"/>
+<text x="820.0" y="884" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">60 %</text>
+<text x="238" y="724" font-size="14" fill="#191919" font-weight="400" text-anchor="end">lluvia ≥ 10 mm</text>
+<line x1="370.8792088530022" y1="714" x2="446.4335742659413" y2="714" stroke="#257de0" stroke-width="2"/>
+<circle cx="404.9848942598187" cy="714" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="454.4335742659413" y="718" font-size="12" fill="#666666" font-weight="400" text-anchor="start">54 de 331 días</text>
+<line x1="355.8259008890662" y1="734" x2="451.0276559903932" y2="734" stroke="#f47230" stroke-width="2"/>
+<circle cx="397.25" cy="734" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="459.0276559903932" y="738" font-size="12" fill="#666666" font-weight="400" text-anchor="start">31 de 200 días</text>
+<text x="238" y="782" font-size="14" fill="#191919" font-weight="400" text-anchor="end">lluvia ≥ 20 mm</text>
+<line x1="386.647931653264" y1="772" x2="507.5856176597957" y2="772" stroke="#257de0" stroke-width="2"/>
+<circle cx="440.0" cy="772" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="515.5856176597956" y="776" font-size="12" fill="#666666" font-weight="400" text-anchor="start">30 de 150 días</text>
+<line x1="391.70346909853487" y1="792" x2="539.3674548501331" y2="792" stroke="#f47230" stroke-width="2"/>
+<circle cx="456.13207547169816" cy="792" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="547.3674548501331" y="796" font-size="12" fill="#666666" font-weight="400" text-anchor="start">23 de 106 días</text>
+<text x="238" y="840" font-size="14" fill="#191919" font-weight="400" text-anchor="end">lluvia ≥ 40 mm</text>
+<line x1="347.2259996174563" y1="830" x2="573.1318823492888" y2="830" stroke="#257de0" stroke-width="2"/>
+<circle cx="435.3658536585366" cy="830" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="581.1318823492888" y="834" font-size="12" fill="#666666" font-weight="400" text-anchor="start">8 de 41 días</text>
+<line x1="447.8992051855448" y1="850" x2="733.0593547090011" y2="850" stroke="#f47230" stroke-width="2"/>
+<circle cx="575.7142857142858" cy="850" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="741.0593547090011" y="854" font-size="12" fill="#666666" font-weight="400" text-anchor="start">12 de 35 días</text>
+<text x="30" y="910" font-size="14" fill="#191919" font-weight="400" text-anchor="start">Con lluvia fuerte (≥ 40 mm), la pleamar alta coincide con más días con reportes, pero los intervalos se solapan.</text>
+<text x="30" y="930" font-size="14" fill="#191919" font-weight="400" text-anchor="start">En el modelo por día: +0,35 por metro de pleamar (IC 95 % -0,13 a +0,84). Con estos datos, el efecto de la marea NO es concluyente.</text>
+<text x="30" y="950" font-size="14" fill="#191919" font-weight="400" text-anchor="start">Falta lluvia por hora para saber si el pico de lluvia coincidió con la pleamar.</text>
+</svg>
