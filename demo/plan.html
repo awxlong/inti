@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <title>Recomendaciones experimentales — Inti</title>
+  <meta name="description" content="Fase experimental: borradores de recomendaciones de vigilancia ante lluvias, comparados y evaluados por personas. No son alertas ni instrucciones oficiales.">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="aviso" role="note">
+    <strong>Herramienta experimental de apoyo comunitario.</strong>
+    No es una alerta oficial ni garantiza que una calle esté transitable.
+    En emergencias llame al <a href="tel:911">911</a>.
+  </div>
+  <div class="aviso-fase" role="note">
+    <strong>FASE EXPERIMENTAL.</strong> Esta página es un prototipo de investigación. Sus
+    recomendaciones son <strong>borradores automáticos sin validación oficial</strong> (ni de
+    SEGURA EP, ni de la SNGR, ni del INAMHI). No las siga como instrucciones: sirven para que
+    personas evalúen y mejoren el método.
+  </div>
+  <div id="aviso-ficticio" class="aviso-borrador" role="alert" hidden></div>
+
+  <div class="aviso-demo" role="note"><strong>DEMOSTRACIÓN.</strong> Datos reales del inventario, congelados: no se actualizan y nada de lo que haga aquí se guarda (al recargar la página vuelve a empezar). Incluye registros de las capas públicas de SEGURA EP aún sin revisar, marcados como tales.</div>
+  <header class="cabecera">
+    <h1 class="marca"><img src="logo.png" alt="" width="36" height="36"> Inti
+      <span class="lema">anegaciones en Guayaquil</span></h1>
+    <nav aria-label="Secciones">
+      <a href="index.html">Mapa</a>
+      <a href="#condiciones">1 · Condiciones</a>
+      <a href="#borradores">2 · Recomendaciones</a>
+      <a href="#despues">3 · Después del evento</a>
+      <a href="#aprendizaje">4 · Aprendizaje</a>
+      <a href="metodo.html#recomendaciones">Cómo funciona</a>
+      <a href="revision.html">Revisión humana</a> <a href="../index.html">← Sitio público</a>
+    </nav>
+  </header>
+
+  <main>
+    <section aria-labelledby="t-intro">
+      <h2 id="t-intro">Recomendaciones experimentales de vigilancia</h2>
+      <p class="explica">Flujo de cuatro pasos, como el que usan los laboratorios de modelos de
+        lenguaje para mejorar sus respuestas con personas: (1) usted transcribe el pronóstico
+        oficial y la página ordena las zonas según su historial de reportes; (2) se generan dos
+        borradores de recomendaciones, uno por reglas y otro con un modelo de lenguaje
+        <strong>local</strong> (Qwen), y usted los compara <strong>a ciegas</strong>; (3) después
+        del evento registra qué sirvió; (4) esa retroalimentación reordena las acciones y se
+        exporta para mejorar el modelo cada semana. Todo queda en su navegador hasta que usted lo
+        descargue.</p>
+    </section>
+
+    <section id="condiciones" aria-labelledby="t-cond">
+      <h2 id="t-cond">1 · Condiciones del día <span class="etiqueta pred">pronóstico oficial transcrito</span></h2>
+      <form id="form-condiciones" class="formulario">
+        <label>Fecha a vigilar <input type="date" id="c-fecha" required></label>
+        <label>Lluvia pronosticada (mm, del boletín oficial)
+          <input type="number" id="c-lluvia" min="0" max="500" step="0.1" required></label>
+        <label>Fuente del pronóstico
+          <input type="text" id="c-fuente" value="INAMHI — pronóstico extendido Guayaquil-Durán"></label>
+        <label>Pleamar máxima del día (m, INOCAR)
+          <input type="number" id="c-pleamar" min="0" max="7" step="0.01" required></label>
+        <label>Hora de la pleamar <input type="text" id="c-hora" placeholder="hh:mm"></label>
+        <label>Lluvia de los 3 días previos (mm, opcional)
+          <input type="number" id="c-previa" min="0" max="1000" step="0.1"></label>
+        <button type="submit">Ordenar zonas</button>
+      </form>
+      <p class="meta" id="c-marea-nota"></p>
+      <p class="meta">Pronóstico oficial: <a href="https://servicios.inamhi.gob.ec/pronostico-extendido-guayaquil-duran" rel="noopener">INAMHI</a>.
+        Si el pronóstico no da milímetros, no invente un valor: use el rango más bajo que cite el boletín.</p>
+      <div id="lista-zonas" aria-live="polite"></div>
+    </section>
+
+    <section id="borradores" aria-labelledby="t-bor">
+      <h2 id="t-bor">2 · Recomendaciones experimentales, comparadas a ciegas</h2>
+      <details class="config-llm">
+        <summary>Modelo de lenguaje local (Qwen) — <span id="estado-llm">sin comprobar</span></summary>
+        <p class="explica">La página solo habla con un servidor en <strong>su propio equipo</strong>
+          (por ejemplo, <code>llama-server</code> con Qwen); nada se envía a terceros. Sin él,
+          solo verá el borrador por reglas. Para encenderlo, vea el README del proyecto
+          («Uso diario: tres piezas»).</p>
+        <label>Dirección del servidor <input type="url" id="llm-url" value="http://127.0.0.1:8080/v1"></label>
+        <button type="button" id="llm-probar">Comprobar</button>
+      </details>
+      <button type="button" id="generar" disabled>Generar dos borradores</button>
+      <p class="meta" id="generar-nota">Primero ordene las zonas (paso 1).</p>
+      <div id="par" class="par" aria-live="polite"></div>
+      <form id="form-evaluacion" class="formulario evaluacion" hidden>
+        <fieldset>
+          <legend>¿Cuál es más útil para personal técnico?</legend>
+          <label><input type="radio" name="preferido" value="A" required> A</label>
+          <label><input type="radio" name="preferido" value="B"> B</label>
+          <label><input type="radio" name="preferido" value="empate"> Empate</label>
+          <label><input type="radio" name="preferido" value="ninguno"> Ninguno sirve</label>
+        </fieldset>
+        <fieldset id="criterios">
+          <legend>Califique el borrador elegido (1 = muy mal, 5 = muy bien)</legend>
+        </fieldset>
+        <label>Versión corregida (opcional): edite el texto para dejarlo como lo usaría
+          <textarea id="e-edicion" rows="8"></textarea></label>
+        <label>Comentario (opcional) <textarea id="e-comentario" rows="2"></textarea></label>
+        <p class="meta">No escriba nombres, teléfonos ni direcciones de viviendas.</p>
+        <button type="submit">Guardar evaluación</button>
+        <p id="e-nota" class="meta" role="status"></p>
+      </form>
+    </section>
+
+    <section id="despues" aria-labelledby="t-desp">
+      <h2 id="t-desp">3 · Después del evento: ¿qué sirvió?</h2>
+      <p class="explica">Es lo que más enseña al sistema. Para cada plan cuya fecha ya pasó, marque
+        si cada acción se hizo y si sirvió, y qué zonas se anegaron según una fuente.</p>
+      <div id="lista-despues"></div>
+    </section>
+
+    <section id="aprendizaje" aria-labelledby="t-apr">
+      <h2 id="t-apr">4 · Aprendizaje</h2>
+      <div id="pesos"></div>
+      <p class="explica">Cada evaluación cambia en el acto el orden de las acciones (media de una
+        distribución Beta con los éxitos y fracasos) y las mejores versiones corregidas se usan
+        como ejemplos para el modelo. Para que cuenten en el proyecto, descargue sus evaluaciones
+        y envíelas al equipo; cada semana se importan
+        (<code>scripts/importar_evaluaciones_sitio.py</code>) y se exportan como pares de
+        preferencia para ajustar Qwen. El modelo <strong>no</strong> se reentrena solo.</p>
+      <button type="button" id="descargar">Descargar mis evaluaciones (JSON)</button>
+      <button type="button" id="borrar">Borrar las evaluaciones de este navegador</button>
+      <p id="n-evaluaciones" class="meta"></p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Catálogo de acciones: propuesta del proyecto, pendiente de validación por SEGURA EP y la
+      SNGR. Lista de zonas: <span id="etiqueta-modelo"></span>.</p>
+    <p><strong>Fase experimental. Herramienta no certificada y no oficial. En emergencias: 911.</strong></p>
+  </footer>
+
+  <script src="datos/datos.js"></script>
+  <script src="datos/plan.js"></script>
+  <script src="plan.js"></script>
+</body>
+</html>
