@@ -37,6 +37,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Si la versión ya se creó a mano (con el sitio portátil), no se toca.
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            echo "La versión ${GITHUB_REF_NAME} ya existe: no se modifica."
+            exit 0
+          fi
           gh release create "${GITHUB_REF_NAME}" dist/* --draft --verify-tag \
             --title "Inti ${GITHUB_REF_NAME} (experimental)" \
             --notes-file paquete/NOTAS_VERSION.md
