@@ -67,8 +67,13 @@
     }
     return l;
   }
-  const leerEvaluaciones = () => JSON.parse(localStorage.getItem(CLAVE) || "[]");
-  const guardarEvaluaciones = (l) => localStorage.setItem(CLAVE, JSON.stringify(l));
+  // Demostración (GitHub Pages, carpeta demo/): nada se guarda; al recargar vuelve a empezar.
+  const DEMO = P.demo || null;
+  const GRABAR = Boolean(DEMO && window.GR_GRABAR); // solo para grabar la respuesta de Qwen
+  let memoria = [];
+  const leerEvaluaciones = () => (DEMO ? JSON.parse(JSON.stringify(memoria)) : JSON.parse(localStorage.getItem(CLAVE) || "[]"));
+  const guardarEvaluaciones = (l) => { if (DEMO) memoria = JSON.parse(JSON.stringify(l)); else localStorage.setItem(CLAVE, JSON.stringify(l)); };
+  const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // ------------------------------------------------------------------ marea del día
   function mareaDelDia(fecha) {
@@ -145,6 +150,8 @@
         a: fr ? fr.a[z.zona] || 0 : null, b: fr ? fr.b : null,
       }));
     contexto = Object.assign({}, cond, { zonas });
+    // En la demostración, la lista es la misma con la que se grabó la respuesta de Qwen.
+    if (DEMO && DEMO.grabacion && !GRABAR) contexto = JSON.parse(JSON.stringify(DEMO.grabacion.contexto));
     pintarLista(fr, previa === "");
     $("generar").disabled = false;
     $("generar-nota").textContent = "Lista lista. Genere los borradores.";
@@ -299,6 +306,11 @@
     return texto;
   }
   async function planConModelo(ctx, w, ejs) {
+    if (DEMO && !GRABAR) {
+      if (!DEMO.grabacion) throw new Error("esta demostración no trae una respuesta grabada");
+      await esperar(1200);
+      return validarPlan(JSON.parse(DEMO.grabacion.contenido), ctx, "modelo_local");
+    }
     const ctrl = new AbortController();
     const reloj = setTimeout(() => ctrl.abort(), 240000);
     try {
@@ -320,6 +332,7 @@
       const salida = await r.json();
       const contenido = salida.choices[0].message.content.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
       const datos = JSON.parse(contenido);
+      if (GRABAR) window.GR_ULTIMA = { contexto: ctx, instruccion_usuario: instruccionUsuario(ctx, w, ejs), contenido, modelo: salida.model || null };
       if (!datos || typeof datos !== "object") throw new Error("la respuesta no es un objeto JSON");
       return validarPlan(datos, ctx, "modelo_local");
     } finally {
@@ -388,6 +401,12 @@
     const c = $("par");
     c.replaceChildren();
     if (nota) c.appendChild(el("p", { clase: "meta", texto: nota }));
+    if (DEMO && DEMO.grabacion && modelo && !GRABAR) {
+      const g = DEMO.grabacion;
+      c.appendChild(el("p", { clase: "meta", texto: `Demostración: uno de los dos borradores es una respuesta real de Qwen (${g.modelo_descripcion}), grabada el ${g.fecha_grabacion} con estas mismas condiciones y esta lista; aquí no se ejecuta ningún modelo. El otro se calcula ahora con las reglas.` }));
+      c.appendChild(el("details", {}, [el("summary", { texto: "Ver la instrucción exacta que recibió Qwen" }),
+        el("pre", { clase: "instruccion", texto: "SISTEMA:\n" + P.instruccion_sistema + "\n\nUSUARIO:\n" + g.instruccion_usuario })]));
+    }
     c.appendChild(tarjeta("A", parActual.a, contexto));
     if (parActual.b) c.appendChild(tarjeta("B", parActual.b, contexto));
     prepararEvaluacion();
@@ -486,8 +505,26 @@
         pintarDespues();
         pintarPesos();
       });
+      if (DEMO && DEMO.reales && e.contexto.fecha === DEMO.condiciones.fecha) form.appendChild(revelarReales(e.contexto));
       c.appendChild(form);
     }
+  }
+  function revelarReales(ctx) {
+    const R = DEMO.reales;
+    const caja = el("div", { clase: "reales" });
+    const boton = el("button", { type: "button", texto: "Ver qué se reportó realmente ese día" });
+    boton.addEventListener("click", () => {
+      const enLista = ctx.zonas.slice(0, 10).filter((z) => R.zonas.includes(z.zona));
+      const fuera = R.zonas.filter((z) => !ctx.zonas.slice(0, 10).some((y) => y.zona === z));
+      caja.replaceChildren(
+        el("p", { texto: `Según el inventario, el ${ctx.fecha} hubo reportes en ${R.zonas.length} zonas de 1 km. ` +
+          `${enLista.length} estaban entre las 10 primeras de la lista: ${enLista.map((z) => z.nombre).join("; ") || "ninguna"}.` }),
+        el("p", { texto: `Fuera de las 10 primeras: ${fuera.map((z) => R.nombres[z] || z).join("; ") || "ninguna"}.` }),
+        el("p", { clase: "meta", texto: "Es un solo día: no mide el acierto del sistema (ver «Datos y método» para la validación con 1088 días). «No reportado» no significa «no anegado»." }),
+      );
+    });
+    caja.appendChild(boton);
+    return caja;
   }
   function alertaSuave(contenedor, texto) {
     contenedor.appendChild(el("p", { clase: "meta", role: "status", texto }));
@@ -505,7 +542,7 @@
         el("tbody", {}, filas),
       ]));
     const n = leerEvaluaciones();
-    $("n-evaluaciones").textContent = `${n.length} evaluaciones en este navegador; ${n.filter((e) => e.resultado).length} con resultado.`;
+    $("n-evaluaciones").textContent = `${n.length} evaluaciones ${DEMO ? "en esta pestaña (demostración: se borran al recargar)" : "en este navegador"}; ${n.filter((e) => e.resultado).length} con resultado.`;
   }
   function descargar() {
     const datos = { formato: FORMATO, version: 1, exportado: new Date().toISOString(), evaluaciones: leerEvaluaciones() };
@@ -517,6 +554,19 @@
   }
 
   // ------------------------------------------------------------------ inicio
+  function prepararDemo() {
+    const C = DEMO.condiciones;
+    $("c-fecha").value = C.fecha;
+    completarMarea();
+    $("c-lluvia").value = C.lluvia_mm;
+    $("c-fuente").value = C.fuente_pronostico;
+    ["c-fecha", "c-lluvia", "c-fuente", "c-pleamar", "c-hora"].forEach((id) => { $(id).readOnly = true; });
+    if (!GRABAR) document.querySelector(".config-llm").hidden = true;
+    $("form-condiciones").before(el("p", { clase: "aviso-demo-local", texto:
+      `Demostración con un día real: el ${C.fecha} cayeron ${num(C.lluvia_mm)} mm según el satélite (NASA IMERG, media de Guayaquil) ` +
+      `y la pleamar fue de ${num(C.pleamar_m, 2)} m (INOCAR). Se usan como si fueran el pronóstico de la víspera. ` +
+      "La lista de zonas solo usa reportes anteriores a ese día; al final puede ver qué se reportó realmente. Nada se guarda." }));
+  }
   function iniciar() {
     if (P.modo === "ficticio") {
       const a = $("aviso-ficticio");
@@ -557,7 +607,8 @@
     });
     pintarDespues();
     pintarPesos();
-    probarModelo();
+    if (DEMO) prepararDemo();
+    if (!DEMO || GRABAR) probarModelo();
   }
   iniciar();
 })();

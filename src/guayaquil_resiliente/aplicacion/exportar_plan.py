@@ -67,8 +67,12 @@ def _esfuerzo(dias: list[date], hoy: date) -> int:
     return len({d for d in dias if hoy - timedelta(days=365) <= d < hoy})
 
 
-def zonas_reales(m: ModeloPronostico, hoy: date) -> tuple[list[dict], dict]:
-    """Zonas del modelo con su historial a `hoy` y la tabla para «a de b días»."""
+def zonas_reales(m: ModeloPronostico, hoy: date, corte: bool = False) -> tuple[list[dict], dict]:
+    """Zonas del modelo con su historial a `hoy` y la tabla para «a de b días».
+
+    Con `corte=True` (demostración sobre un día pasado) nada posterior a `hoy` entra: ni en el
+    número de días con reportes de cada zona ni en la tabla de días históricos.
+    """
     ev = m.eventos.assign(dia=[d if isinstance(d, date) else d.date() for d in m.eventos.dia])
     previos = ev[ev.dia < hoy].groupby("zona").dia.nunique()
     zonas = [
@@ -77,12 +81,14 @@ def zonas_reales(m: ModeloPronostico, hoy: date) -> tuple[list[dict], dict]:
             "nombre": z.nombre,
             "lon": round(float(z.lon), 5),
             "lat": round(float(z.lat), 5),
-            "n_dias": int(z.n_dias),
+            "n_dias": int(previos.get(z.zona, 0)) if corte else int(z.n_dias),
             "historial_dias": int(previos.get(z.zona, 0)),
         }
         for z in m.zonas.itertuples()
     ]
     h = m.tabla_historica
+    if corte:
+        h = h[[(d.date() if hasattr(d, "date") else d) < hoy for d in h.dia]]
     dias = h.drop_duplicates("dia").sort_values("dia")
     indice = {d: i for i, d in enumerate(dias.dia)}
     reportes: dict[str, list[int]] = {}

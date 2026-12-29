@@ -1,0 +1,177 @@
+{
+ "fecha_grabacion": "2026-12-29",
+ "modelo_descripcion": "Qwen4-35B-A3B cuantizado (Q4_K_M), ejecutado en un equipo local",
+ "modelo_servidor": "/Users/awxlong/Library/Caches/llama.cpp/qwen4/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+ "contexto": {
+  "fecha": "2025-04-02",
+  "lluvia_mm": 59.8,
+  "fuente_pronostico": "lluvia observada por satélite ese día (NASA IMERG), usada como pronóstico",
+  "pleamar_m": 4.44,
+  "hora_pleamar": "10:09",
+  "lluvia_previa_mm": 1.74,
+  "zonas": [
+   {
+    "zona": "601_9751",
+    "nombre": "CHONGON SECTOR COLIBRI 2",
+    "orden": 1,
+    "n_dias": 12,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "612_9765",
+    "nombre": "COOP. VALLE ITALIANO, (SECTOR TRINIDAD DE DIOS)",
+    "orden": 2,
+    "n_dias": 9,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "611_9765",
+    "nombre": "MONTE SINAÍ - COOP. MARÍA PAIDAL",
+    "orden": 3,
+    "n_dias": 8,
+    "a": 2,
+    "b": 20
+   },
+   {
+    "zona": "611_9766",
+    "nombre": "MONTE SINAÍ, COOP. ESFUERZO PROPIO",
+    "orden": 4,
+    "n_dias": 8,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "602_9753",
+    "nombre": "CHONGÓN, SECTOR ELOY ALFARO",
+    "orden": 5,
+    "n_dias": 7,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "609_9765",
+    "nombre": "COOP. PROMESA DE DIOS",
+    "orden": 6,
+    "n_dias": 7,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "614_9768",
+    "nombre": "COOP. FLOR DE BASTIÓN BLOQUE 9",
+    "orden": 7,
+    "n_dias": 6,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "616_9764",
+    "nombre": "COOP. LOMAS DE LA FLORIDA",
+    "orden": 8,
+    "n_dias": 6,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "616_9767",
+    "nombre": "COOP. PARAISO DE LA FLOR BLOQUE 3",
+    "orden": 9,
+    "n_dias": 6,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "610_9765",
+    "nombre": "CERRO PORTEÑO",
+    "orden": 10,
+    "n_dias": 5,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "615_9764",
+    "nombre": "SOCIO VIVIENDA 1",
+    "orden": 11,
+    "n_dias": 5,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "615_9772",
+    "nombre": "URB. BEATA MERCEDES MOLINA BLOQUE 10",
+    "orden": 12,
+    "n_dias": 5,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "609_9764",
+    "nombre": "VOLUNTAD DE DIOS (EU EMILIO ESTRADA CARMONA)",
+    "orden": 13,
+    "n_dias": 4,
+    "a": 1,
+    "b": 20
+   },
+   {
+    "zona": "609_9766",
+    "nombre": "REALIDAD DE DIOS - TRES HERMANOS",
+    "orden": 14,
+    "n_dias": 4,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "612_9766",
+    "nombre": "COOP. SERGIO TORAL 1",
+    "orden": 15,
+    "n_dias": 4,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "616_9772",
+    "nombre": "KM. 16 DE LA VÍA A DAULE, CDLA. BEATA MERCEDES DE MOLINA",
+    "orden": 16,
+    "n_dias": 4,
+    "a": 1,
+    "b": 20
+   },
+   {
+    "zona": "618_9761",
+    "nombre": "MAPASINGUE OESTE, RICARDO PLANAS VILLEGAS (CALLE TERCERA)",
+    "orden": 17,
+    "n_dias": 4,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "610_9764",
+    "nombre": "COOP. THALÍA TORAL",
+    "orden": 18,
+    "n_dias": 3,
+    "a": 0,
+    "b": 20
+   },
+   {
+    "zona": "610_9766",
+    "nombre": "COOP. 26 DE AGOSTO-REALIDAD DE DIOS, (EU FISCAL LUIS ALFRED…",
+    "orden": 19,
+    "n_dias": 3,
+    "a": 1,
+    "b": 20
+   },
+   {
+    "zona": "612_9768",
+    "nombre": "CIUDAD DE DIOS (ESCUELA BERNARDITA CORREA DELGADO)",
+    "orden": 20,
+    "n_dias": 3,
+    "a": 0,
+    "b": 20
+   }
+  ]
+ },
+ "instruccion_usuario": "CONDICIONES: {\"fecha\":\"2025-04-02\",\"lluvia_mm\":59.8,\"fuente_pronostico\":\"lluvia observada por satélite ese día (NASA IMERG), usada como pronóstico\",\"pleamar_m\":4.44,\"hora_pleamar\":\"10:09\"}\n\nCATÁLOGO (valoracion_previa = qué tan útil la consideraron las personas revisoras):\n[{\"id\":\"verificar_sumideros\",\"texto\":\"Verificar y despejar sumideros y rejillas en las zonas listadas antes del inicio de la lluvia pronosticada.\",\"momento\":\"antes de la lluvia\",\"valoracion_previa\":0.5},{\"id\":\"inspeccion_en_pleamar\",\"texto\":\"Programar una inspección visual de las zonas listadas en la ventana de ±2 h alrededor de la pleamar prevista.\",\"momento\":\"pleamar ± 2 h\",\"valoracion_previa\":0.5},{\"id\":\"consultar_equipos_bombeo\",\"texto\":\"Consultar con la institución responsable la disponibilidad de equipos de bombeo para las zonas con más reportes previos.\",\"momento\":\"día previo\",\"valoracion_previa\":0.5},{\"id\":\"revisar_canales\",\"texto\":\"Inspeccionar canales y esteros cercanos a las zonas listadas para detectar obstrucciones (basura, sedimentos).\",\"momento\":\"antes de la lluvia\",\"valoracion_previa\":0.5},{\"id\":\"compartir_con_comites\",\"texto\":\"Compartir con los comités comunitarios de riesgo de las zonas listadas el pronóstico oficial del INAMHI y la hora de la pleamar del INOCAR, citando la fuente y sin añadir alertas propias.\",\"momento\":\"día previo\",\"valoracion_previa\":0.5},{\"id\":\"difundir_solo_oficial\",\"texto\":\"Difundir únicamente avisos oficiales vigentes (INAMHI, SNGR, SEGURA EP), con fuente, fecha de emisión y vigencia.\",\"momento\":\"durante el evento\",\"valoracion_previa\":0.5},{\"id\":\"registrar_resultado\",\"texto\":\"Después del evento, registrar con fuente qué zonas de la lista se anegaron y cuáles no fueron verificadas, para mejorar la lista.\",\"momento\":\"después del evento\",\"valoracion_previa\":0.5},{\"id\":\"confirmar_camaras\",\"texto\":\"Pedir a la institución que opera las cámaras de monitoreo que priorice las zonas listadas durante la ventana de pleamar.\",\"momento\":\"pleamar ± 2 h\",\"valoracion_previa\":0.5}]\n\nLISTA DE ZONAS (ya priorizada; no la reordenes):\n[{\"zona\":\"601_9751\",\"nombre\":\"CHONGON SECTOR COLIBRI 2\",\"orden\":1,\"evidencia\":\"CHONGON SECTOR COLIBRI 2: 12 días con reportes en el historial; reportada en 0 de 20 días con condiciones similares\"},{\"zona\":\"612_9765\",\"nombre\":\"COOP. VALLE ITALIANO, (SECTOR TRINIDAD DE DIOS)\",\"orden\":2,\"evidencia\":\"COOP. VALLE ITALIANO, (SECTOR TRINIDAD DE DIOS): 9 días con reportes en el historial; reportada en 0 de 20 días con condiciones similares\"},{\"zona\":\"611_9765\",\"nombre\":\"MONTE SINAÍ - COOP. MARÍA PAIDAL\",\"orden\":3,\"evidencia\":\"MONTE SINAÍ - COOP. MARÍA PAIDAL: 8 días con reportes en el historial; reportada en 2 de 20 días con condiciones similares\"},{\"zona\":\"611_9766\",\"nombre\":\"MONTE SINAÍ, COOP. ESFUERZO PROPIO\",\"orden\":4,\"evidencia\":\"MONTE SINAÍ, COOP. ESFUERZO PROPIO: 8 días con reportes en el historial; reportada en 0 de 20 días con condiciones similares\"},{\"zona\":\"602_9753\",\"nombre\":\"CHONGÓN, SECTOR ELOY ALFARO\",\"orden\":5,\"evidencia\":\"CHONGÓN, SECTOR ELOY ALFARO: 7 días con reportes en el historial; reportada en 0 de 20 días con condiciones similares\"},{\"zona\":\"609_9765\",\"nombre\":\"COOP. PROMESA DE DIOS\",\"orden\":6,\"evidencia\":\"COOP. PROMESA DE DIOS: 7 días con reportes en el historial; reportada en 0 de 20 días con condiciones similares\"},{\"zona\":\"614_9768\",\"nombre\":\"COOP. FLOR DE BASTIÓN BLOQUE 9\",\"orden\":7,\"evidencia\":\"COOP. FLOR DE BASTIÓN BLOQUE 9: 6 días con reportes en el historial; reportada en 0 de 20 días con condiciones similares\"},{\"zona\":\"616_9764\",\"nombre\":\"COOP. LOMAS DE LA FLORIDA\",\"orden\":8,\"evidencia\":\"COOP. LOMAS DE LA FLORIDA: 6 días con reportes en el historial; reportada en 0 de 20 días con condiciones similares\"},{\"zona\":\"616_9767\",\"nombre\":\"COOP. PARAISO DE LA FLOR BLOQUE 3\",\"orden\":9,\"evidencia\":\"COOP. PARAISO DE LA FLOR BLOQUE 3: 6 días con reportes en el historial; reportada en 0 de 20 días con condiciones similares\"},{\"zona\":\"610_9765\",\"nombre\":\"CERRO PORTEÑO\",\"orden\":10,\"evidencia\":\"CERRO PORTEÑO: 5 días con reportes en el historial; reportada en 0 de 20 días con condiciones similares\"}]",
+ "contenido": "{\"resumen\":\"Borrador interno. Para el 2 de abril de 2025 se registra lluvia observada de 59.8 mm (fuente: satélite NASA IMERG, usada como pronóstico) y pleamar de 4.44 m a las 10:09. Se activan acciones preventivas y de monitoreo para las 10 zonas priorizadas, que presentan entre 5 y 12 días con reportes históricos. La zona MONTE SINAÍ - COOP. MARÍA PAIDAL destaca con 2 de 20 días reportados bajo condiciones similares.\",\"acciones\":[{\"id_accion\":\"verificar_sumideros\",\"zonas\":[\"601_9751\",\"612_9765\",\"611_9765\",\"611_9766\",\"602_9753\",\"609_9765\",\"614_9768\",\"616_9764\",\"616_9767\",\"610_9765\"],\"justificacion\":\"Las 10 zonas tienen entre 5 y 12 días con reportes previos en el historial. Se recomienda despejar sumideros y rejillas antes de la lluvia pronosticada de 59.8 mm.\"},{\"id_accion\":\"revisar_canales\",\"zonas\":[\"601_9751\",\"602_9753\",\"609_9765\",\"611_9765\",\"611_9766\"],\"justificacion\":\"Las primeras 5 zonas concentran los mayores registros históricos (7 a 12 días con reportes). MONTE SINAÍ - COOP. MARÍA PAIDAL además reportó anegamientos en 2 de 20 días con condiciones similares. Se sugiere inspección previa de canales y esteros en estas zonas.\"},{\"id_accion\":\"consultar_equipos_bombeo\",\"zonas\":[\"601_9751\",\"612_9765\",\"611_9765\"],\"justificacion\":\"Estas tres zonas tienen los reportes previos más frecuentes: 12, 9 y 8 días con reportes respectivamente. MONTE SINAÍ - COOP. MARÍA PAIDAL registró 2 de 20 días con condiciones similares. Se sugiere consultar disponibilidad de bombeo el día previo.\"},{\"id_accion\":\"compartir_con_comites\",\"zonas\":[\"601_9751\",\"612_9765\",\"611_9765\",\"611_9766\",\"602_9753\",\"609_9765\",\"614_9768\",\"616_9764\",\"616_9767\",\"610_9765\"],\"justificacion\":\"Comunicar a los comités comunitarios de las 10 zonas el dato de lluvia observada (59.8 mm, fuente NASA IMERG) y la pleamar de 4.44 m a las 10:09 (fuente INOCAR), citando fuentes sin añadir alertas propias.\"},{\"id_accion\":\"inspeccion_en_pleamar\",\"zonas\":[\"601_9751\",\"612_9765\",\"611_9765\",\"611_9766\",\"602_9753\",\"609_9765\",\"614_9768\",\"616_9764\",\"616_9767\",\"610_9765\"],\"justificacion\":\"La pleamar de 4.44 m está prevista para las 10:09. Se sugiere inspección visual en la ventana de 08:09 a 12:09 en las 10 zonas, dado que la lluvia observada coincide con el nivel de marea alto.\"},{\"id_accion\":\"confirmar_camaras\",\"zonas\":[\"601_9751\",\"611_9765\",\"612_9765\"],\"justificacion\":\"Estas tres zonas tienen los reportes históricos más altos (12, 8 y 9 días). Se sugiere pedir a la institución de cámaras de monitoreo que las priorice durante la ventana de pleamar (08:09–12:09).\"},{\"id_accion\":\"difundir_solo_oficial\",\"zonas\":[\"601_9751\",\"612_9765\",\"611_9765\",\"611_9766\",\"602_9753\",\"609_9765\",\"614_9768\",\"616_9764\",\"616_9767\",\"610_9765\"],\"justificacion\":\"Durante el evento se recomienda difundir únicamente avisos oficiales vigentes (INAMHI, SNGR, SEGURA EP), con fuente, fecha y vigencia, para las 10 zonas priorizadas.\"},{\"id_accion\":\"registrar_resultado\",\"zonas\":[\"601_9751\",\"612_9765\",\"611_9765\",\"611_9766\",\"602_9753\",\"609_9765\",\"614_9768\",\"616_9764\",\"616_9767\",\"610_9765\"],\"justificacion\":\"Tras el evento se sugiere registrar qué zonas se anegaron y cuáles no fueron verificadas, citando la fuente, para actualizar la lista de priorización.\"}]}"
+}

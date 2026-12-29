@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <title>Revisión humana (demostración) — Inti</title>
+  <meta name="description" content="Demostración: cómo una persona revisa los registros que las verificaciones automáticas no pudieron confirmar.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="aviso" role="note">
+    <strong>Herramienta experimental de apoyo comunitario.</strong>
+    No es una alerta oficial ni garantiza que una calle esté transitable.
+    En emergencias llame al <a href="tel:911">911</a>.
+  </div>
+  <div class="aviso-fase" role="note">
+    <strong>FASE EXPERIMENTAL.</strong> Prototipo de investigación, sin validación oficial.
+  </div>
+  <!--aviso-demo-->
+  <header class="cabecera">
+    <h1 class="marca"><img src="logo.png" alt="" width="36" height="36"> Inti
+      <span class="lema">anegaciones en Guayaquil</span></h1>
+    <nav aria-label="Secciones">
+      <a href="index.html">Mapa</a>
+      <a href="#bloque">1 · En bloque</a>
+      <a href="#casos">2 · Uno a uno</a>
+      <a href="plan.html">Recomendaciones (experimental)</a>
+      <a href="metodo.html">Datos y método</a>
+      <!--nav-demo-->
+    </nav>
+  </header>
+
+  <main>
+    <section aria-labelledby="t-intro">
+      <h2 id="t-intro">Revisión humana del inventario</h2>
+      <p class="explica">Cada registro del inventario pasa por verificaciones automáticas: ¿el punto
+        cae en la parroquia que dice la fuente?, ¿la fecha coincide con los campos de año y mes?,
+        ¿la dirección se encuentra en OpenStreetMap?, ¿hay datos personales? Lo que pasa todas se
+        aprueba en bloque; lo demás lo decide una persona, con el mapa y una sugerencia a la vista.
+        Estos son los <strong>casos reales</strong> que las verificaciones mandaron a una persona.
+        Pruebe a decidirlos: nada se guarda y al recargar la página vuelven a estar pendientes.</p>
+      <p id="progreso" class="progreso" role="status"></p>
+    </section>
+
+    <section id="bloque" aria-labelledby="t-bloque">
+      <h2 id="t-bloque">1 · Aprobar en bloque</h2>
+      <div id="bloque-contenido"></div>
+    </section>
+
+    <section id="casos" aria-labelledby="t-casos">
+      <h2 id="t-casos">2 · Casos que necesitan a una persona</h2>
+      <div id="filtros" class="filtros" role="group" aria-label="Filtrar por tipo de duda"></div>
+      <div class="revision">
+        <ol id="lista-casos" class="lista-casos" aria-label="Casos"></ol>
+        <div class="detalle-caso">
+          <div id="mapa-caso" role="region" aria-label="Mapa del caso"></div>
+          <div id="detalle" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Fuentes: capa pública de eventos de SEGURA EP y notas de prensa (enlace en cada registro).
+      Mapa base © colaboradores de OpenStreetMap.</p>
+    <p><strong>Herramienta experimental, no certificada y no oficial. En emergencias: 911.</strong></p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="datos/revision.js"></script>
+  <script src="revision.js"></script>
+</body>
+</html>

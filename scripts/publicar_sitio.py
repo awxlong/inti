@@ -4,6 +4,10 @@ Solo entran registros publicables: revisados por una persona, con ubicación y d
 permiten redistribuir (ver datos/referencia/autorizaciones_redistribucion.yaml). De la marea y la
 lluvia sale solo el extracto mínimo (ver `recortar_para_publicar`). Nunca publica el borrador.
 
+Aparte, en la carpeta `demo/`, va una demostración navegable con datos reales congelados (todo el
+inventario, casos reales de revisión y una respuesta real de Qwen grabada), donde nada se guarda;
+ver `guayaquil_resiliente.aplicacion.exportar_demo`.
+
 Uso:
     uv run python scripts/publicar_sitio.py             # construye datos/procesados/sitio_publico
     uv run python scripts/publicar_sitio.py --publicar   # además lo sube a la rama gh-pages
@@ -24,7 +28,9 @@ from pathlib import Path
 
 from guayaquil_resiliente.analisis.plan_vigilancia import RUTA_PLANES
 from guayaquil_resiliente.analisis.pronostico import ModeloPronostico
+from guayaquil_resiliente.aplicacion import exportar_demo as demo
 from guayaquil_resiliente.aplicacion.exportar_sitio import CARPETA_SITIO, exportar
+from guayaquil_resiliente.aplicacion.pagina_revision import PREFIJO_ZONA, casos_destacados
 from guayaquil_resiliente.configuracion import PROCESADOS, RAIZ
 from guayaquil_resiliente.inventario.almacenamiento import Almacen
 
@@ -47,18 +53,30 @@ def construir(destino: Path = DESTINO) -> dict:
         shutil.rmtree(destino)
     destino.mkdir(parents=True)
     for nombre in ARCHIVOS_ESTATICOS:
-        shutil.copy2(CARPETA_SITIO / nombre, destino / nombre)
+        if nombre.endswith(".html"):
+            html = (CARPETA_SITIO / nombre).read_text("utf-8")
+            (destino / nombre).write_text(demo.insertar_marcas(html, demo.NAV_PUBLICO), "utf-8")
+        else:
+            shutil.copy2(CARPETA_SITIO / nombre, destino / nombre)
     (destino / ".nojekyll").write_text("", "utf-8")  # servir tal cual, sin Jekyll
     with Almacen() as almacen:
         registros = almacen.leer()
+        evaluaciones = almacen.leer_evaluaciones()
+    modelo = ModeloPronostico.cargar()
     datos = exportar(
         registros,
         borrador=False,
         carpeta=destino,
-        modelo=ModeloPronostico.cargar(),
+        modelo=modelo,
         ruta_planes=RUTA_PLANES,
     )
     verificar(destino, {r.id_registro for r in registros if r.publicable})
+    # Demostración navegable con datos reales congelados (decisión del usuario, 2026-12-29).
+    destacados = casos_destacados()
+    zona = next(iter(destacados.values())).removeprefix(PREFIJO_ZONA) if destacados else None
+    datos["demo"] = demo.construir_demo(
+        destino / "demo", registros, evaluaciones, modelo, zona, demo.leer_grabacion()
+    )
     return datos
 
 
@@ -98,7 +116,7 @@ def publicar(destino: Path = DESTINO) -> str:
         subprocess.run([*git, "init", "-q", "-b", RAMA], check=True)
         subprocess.run([*git, "add", "-A"], check=True)
         mensaje = (
-            "Publicar sitio (solo registros revisados y redistribuibles)\n\n"
+            "Publicar sitio (solo registros revisados y redistribuibles) y demostración\n\n"
             "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
         )
         subprocess.run([*git, "commit", "-q", "-m", mensaje], check=True)
@@ -116,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
         f"Sitio público construido en {DESTINO.relative_to(RAIZ)}: {e['n_registros']} registros, "
         f"{e['n_puntos']} puntos; marea: {len(datos['mareas'].get('diario', []))} días."
     )
+    d = datos["demo"]
+    print(f"Demostración en demo/: {d['registros']} registros, {d['casos']} casos de revisión.")
     if e["n_registros"] == 0:
         print("Aviso: aún no hay registros publicables (revíselos en la herramienta interna).")
     if not args.publicar:

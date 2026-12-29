@@ -98,6 +98,12 @@ Los reportes vienen de la propia capa de eventos de SEGURA EP. El aporte del reg
 
 ## Demostración
 
+**Pruebe un demo en su navegador: [awxlong.github.io/inti](https://awxlong.github.io/inti/)**
+- **Mapa:** los 522 registros del inventario, revisados o no, marcados como tales.
+- **Revisión humana:** los casos reales que las verificaciones automáticas mandaron a una persona. Hay puntos cuyas dos coordenadas no coinciden, fechas que contradicen el año y mes de la misma fila, y lugares que no se pudieron ubicar. Usted los aprueba o descarta, y después ve qué se decidió en el proyecto.
+- **Recomendaciones:** un día real, el 2 de abril de 2025, con 60 mm de lluvia según el satélite y una pleamar de 4,44 m. La lista de zonas usa solo reportes anteriores a ese día. Usted compara a ciegas una recomendación generada a través de reglas versus una recomendación generada **con Qwen** al final ve qué zonas se reportaron realmente.
+
+
 ![Demostración: mapa de anegaciones, vista por evento, recomendaciones experimentales con dos borradores comparados a ciegas (reglas y Qwen local), evaluación humana, revisión asistida y lugares que el mapa estático no marcaba](documentacion/demo/demo.gif)
 
 Video en mejor calidad (2 min 38 s): [`documentacion/demo/demo.mp4`](documentacion/demo/demo.mp4).
@@ -117,7 +123,7 @@ Los datos son públicos (capa de eventos de SEGURA EP, mareas del INOCAR, NASA I
 | | [Google Flood Hub](https://sites.research.google/floods/l/0/0/3) | [Amaru](https://amaruapp.com/info.php) | [Mapas de SEGURA EP / IGM](https://seguraep.gob.ec/index.php/geoportal-2) | **Inti (este proyecto)** |
 |---|---|---|---|---|
 | Qué responde | ¿Crecerá un río en los próximos 7 días? | ¿Qué riesgo de clima hay en las próximas horas en mi ciudad? | ¿Qué zonas son susceptibles? | **¿Qué zonas se reportaron anegadas, con cuánta lluvia y con qué pleamar? ¿Dónde inspeccionar primero mañana?** |
-| Escala | cuencas y ríos | ciudad | zonas (1:5 000) | **zona de 1 km a intersección, con su precisión** |
+| Escala | cuencas y ríos | calles de ciudad | zonas (1:5 000) | **zona de 1 km a intersección, con su precisión** |
 | Marea | no | mencionada | no | **sí: tabla del INOCAR para cada evento** |
 | Registro histórico de eventos | no | no | no | **sí: 2011–2026, con fuente citada de cada registro** |
 | Para quién | público general | público general | planificación | **personal técnico y comités comunitarios** |
