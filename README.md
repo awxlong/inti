@@ -301,3 +301,7 @@ acceso y licencia pueden cambiar.
 ## Nombre del proyecto
 
 *Inti* es el nombre de la Divinidad del Sol venerado en la tradición andina. El proyecto usa este nombre a su homenaje.
+
+## Declaración de uso de la inteligencia artificial
+
+Claude Code de Anthropic (Opus 5.5) ha sido usado como asistente de programación para este proyecto.
